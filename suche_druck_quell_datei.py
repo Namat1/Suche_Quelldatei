@@ -69,7 +69,7 @@ st.set_page_config(page_title="NFC Generator v50", layout="wide")
 _boot_log("04 Seitenkonfiguration gesetzt")
 
 APP_CACHE_VERSION = "hupa-dashboard-2026-10-06-v60-picnic-all-times-hotfix"
-EXTRA_CACHE_VERSION = "extra-parser-2026-10-26-sped-soll-ist-v8"
+EXTRA_CACHE_VERSION = "extra-parser-2026-11-29-hupa-malchow-eg-v9"
 TIMEREC_PARSER_VERSION = "timerec-parser-2026-09-20-v3-netto-saturday-contenthash"
 APP_DISPLAY_VERSION = "59"
 APP_DISPLAY_NAME = "NFC Generator"
@@ -48991,7 +48991,7 @@ def parse_hupa_excel(uploaded_files) -> str:
                         sheet_target = _target(ws.title, amount_header)
 
                         # Malchow: Zusätzlich zur normalen TKT-Menge werden auch
-                        # Rollis nach Bergen gezählt. In älteren HuPa-Dateien heißt
+                        # TKT nach Bergen (Spalte G) gezählt. In älteren HuPa-Dateien heißt
                         # dieselbe Richtung häufig noch "VA nach Bergen".
                         bergen_idx = None
                         bergen_header = ""
@@ -48999,7 +48999,7 @@ def parse_hupa_excel(uploaded_files) -> str:
                             bergen_idx = next((
                                 i for i, k in enumerate(normalized)
                                 if k == "vanachbergen"
-                                or ("rollis" in k and "bergen" in k and ("nach" in k or "zu" in k))
+                                or (("rollis" in k or "tkt" in k) and "bergen" in k and ("nach" in k or "zu" in k))
                             ), None)
                             if bergen_idx is not None:
                                 bergen_header = _clean(values[bergen_idx] if bergen_idx < len(values) else "")
@@ -49040,7 +49040,7 @@ def parse_hupa_excel(uploaded_files) -> str:
                     ziel = mapping.get("ziel") or _target(ws.title, mapping.get("menge_header", ""))
 
                     # Jede relevante Bewegung separat übernehmen. Dadurch fließen
-                    # sowohl "Menge TKT nach MAL" als auch "Rollis nach Bergen"
+                    # sowohl "Menge TKT nach MAL" als auch "TKT nach Bergen"
                     # (bzw. der alte Spaltenname "VA nach Bergen") in Malchow ein.
                     bewegungen = [(mapping.get("menge"), mapping.get("menge_header", "TKT-Menge"))]
                     if mapping.get("bergen") is not None:
