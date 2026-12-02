@@ -68,7 +68,7 @@ _boot_log("03 Standardimporte bereit; pandas wird verzögert geladen")
 st.set_page_config(page_title="NFC Generator v50", layout="wide")
 _boot_log("04 Seitenkonfiguration gesetzt")
 
-APP_CACHE_VERSION = "hupa-dashboard-2026-10-06-v60-picnic-all-times-hotfix"
+APP_CACHE_VERSION = "hupa-dashboard-2026-12-02-v61-adressdaten-plz"
 EXTRA_CACHE_VERSION = "extra-parser-2026-11-29-hupa-malchow-eg-v9"
 TIMEREC_PARSER_VERSION = "timerec-parser-2026-09-20-v3-netto-saturday-contenthash"
 APP_DISPLAY_VERSION = "59"
@@ -31679,6 +31679,17 @@ def normalize_digits_py(v) -> str:
     return s if s else "0"
 
 
+def normalize_postleitzahl_py(value) -> str:
+    """PLZ als Adressfeld behandeln, nicht als Kunden-/Tourennummer."""
+    if value is None or pd.isna(value):
+        return ""
+    text = str(value).strip()
+    if re.fullmatch(r"[0-9]{1,5}(?:\.0+)?", text):
+        return text.split(".", 1)[0].zfill(5)
+    # Unbekannte Formate nicht stillschweigend in eine andere PLZ umwandeln.
+    return text
+
+
 def norm_de_py(s: str) -> str:
     if not s:
         return ""
@@ -32266,14 +32277,14 @@ def generate_suche_html(excel_file, key_file, logo_file,
             for field, idx in field_items:
                 if idx < n_cols:
                     v = row[idx]
-                    base_entry[field] = "" if v is None else str(v).strip()
+                    base_entry[field] = "" if v is None or (field in ("strasse", "postleitzahl", "ort") and pd.isna(v)) else str(v).strip()
                 else:
                     base_entry[field] = ""
 
             csb = _norm_dig(row[csb_idx] if csb_idx is not None and csb_idx < n_cols else "")
             base_entry["csb_nummer"] = csb
             base_entry["sap_nummer"] = _norm_dig(base_entry.get("sap_nummer", ""))
-            base_entry["postleitzahl"] = _norm_dig(base_entry.get("postleitzahl", ""))
+            base_entry["postleitzahl"] = normalize_postleitzahl_py(base_entry.get("postleitzahl", ""))
             base_entry["schluessel"] = _kmap.get(csb, "")
 
             if csb:
