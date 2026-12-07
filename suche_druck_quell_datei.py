@@ -68,7 +68,7 @@ _boot_log("03 Standardimporte bereit; pandas wird verzögert geladen")
 st.set_page_config(page_title="NFC Generator v50", layout="wide")
 _boot_log("04 Seitenkonfiguration gesetzt")
 
-APP_CACHE_VERSION = "hupa-dashboard-2026-12-02-v61-adressdaten-plz"
+APP_CACHE_VERSION = "hupa-dashboard-2026-12-07-v62-kundennummernsuche"
 EXTRA_CACHE_VERSION = "extra-parser-2026-11-29-hupa-malchow-eg-v9"
 TIMEREC_PARSER_VERSION = "timerec-parser-2026-09-20-v3-netto-saturday-contenthash"
 APP_DISPLAY_VERSION = "59"
@@ -31279,6 +31279,82 @@ def _patch_suche_template_enter_search(template: str) -> str:
     )
     return template.replace(old, new)
 
+def _patch_suche_template_robuste_kundensuche(template: str) -> str:
+    """Kundennummernsuche unabhaengig von einem optionalen Suchindex."""
+    js = r"""function onSmart(){
+  const qRaw = String($('#smartSearch').value || '').trim();
+  closeTourSummary();
+  if(!qRaw){ renderTable([]); return; }
+
+  const asId = value => {
+    const s = String(value == null ? '' : value).trim().replace(/[.,]0+$/, '');
+    const digits = s.replace(/[^0-9]/g, '');
+    return digits ? (digits.replace(/^0+/, '') || '0') : '';
+  };
+  const idInput = qRaw.replace(/^(?:(?:CSB|SAP)(?:[-\s]*(?:Kunden)?(?:[-\s]*(?:Nr\.?|Nummer)))?|Kunden(?:[-\s]*(?:Nr\.?|Nummer))|KND[-\s]*Nr\.?|Nr\.?)\s*[:#-]?\s*/i, '');
+  const numeric = /^[0-9][0-9\s]*(?:[.,]0+)?$/.test(idInput);
+  const n = numeric ? asId(idInput) : '';
+  const q = normDE(qRaw);
+  const tours = k => Array.isArray(k.touren) ? k.touren : [];
+  const keys = k => {
+    const direct = Array.isArray(k.schluessel) ? k.schluessel : String(k.schluessel || '').split(/[\s,;|/]+/);
+    const fallback = typeof keyIndex !== 'undefined' ? keyIndex[asId(k.csb_nummer)] : '';
+    const extra = Array.isArray(fallback) ? fallback : String(fallback || '').split(/[\s,;|/]+/);
+    return [...direct, ...extra].map(asId).filter(Boolean);
+  };
+  const rahmenCode = value => String(value || '').toUpperCase().replace(/\s+/g,'');
+  const rahmenFor = t => {
+    if(typeof rahmentourIndex === 'undefined') return [];
+    const raw = rahmentourIndex[asId(t.tournummer)];
+    const rows = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+    const exact = rows.filter(x => x && typeof x === 'object' && String(x.day || '').trim() === String(t.liefertag || '').trim());
+    const codes = list => list.map(x => rahmenCode(x && typeof x === 'object' ? x.sap : x)).filter(Boolean);
+    const exactCodes = codes(exact);
+    return exactCodes.length ? exactCodes : codes(rows);
+  };
+  let result, summary = [], summaryCode = '';
+  if(numeric && n){
+    // Exakte CSB- und SAP-Treffer niemals durch Tour-/Schluesselsuche verdraengen.
+    const customerMatches = allCustomers.filter(k => asId(k.csb_nummer) === n || asId(k.sap_nummer) === n);
+    summary = allCustomers.filter(k => tours(k).some(t => asId(t.tournummer) === n));
+    summaryCode = n;
+    const keyMatches = allCustomers.filter(k => keys(k).includes(n));
+    result = [...new Set([...customerMatches, ...summary, ...keyMatches])];
+    // Teilnummern erst als Rueckfall, damit exakte Eingaben eindeutig bleiben.
+    if(!result.length && n.length >= 3){
+      result = allCustomers.filter(k => [asId(k.csb_nummer), asId(k.sap_nummer)].some(id => id.startsWith(n)));
+    }
+  } else {
+    result = allCustomers.filter(k => {
+      const csb = asId(k.csb_nummer);
+      const note = typeof kundenNotizen !== 'undefined' ? (kundenNotizen[csb] || {}) : {};
+      const text = [k.name,k.strasse,k.postleitzahl,k.plz,k.ort,k.csb_nummer,k.sap_nummer,k.fachberater,
+        ...keys(k),k.fb_phone,k.market_phone,k.market_email,k.kunden_art,note.c,note.d,
+        ...tours(k).map(t => [t.tournummer,t.liefertag].filter(Boolean).join(' '))].filter(v => v != null).join(' ');
+      return (k._search || '').includes(q) || normDE(text).includes(q);
+    });
+    const code = rahmenCode(qRaw);
+    summary = allCustomers.filter(k => tours(k).some(t => rahmenFor(t).includes(code)));
+    summaryCode = code;
+    result = [...new Set([...summary, ...result])];
+  }
+  renderTable(result);
+  if(summary.length) renderTourSummary(summary, summaryCode);
+}"""
+    # Das originale onSmart ist eine Top-Level-Funktion; die schliessende
+    # Klammer steht in Spalte 1. Keine inneren Bloecke ersetzen.
+    pattern = r"(?ms)^function\s+onSmart\s*\(\s*\)\s*\{.*?^\}[ \t]*"
+    template, count = re.subn(pattern, lambda _: js, template, count=1)
+    if count != 1:
+        raise ValueError("Kundensuche: JavaScript-Funktion onSmart fehlt im Suche-Template.")
+
+    # Ein leeres Schluesselfeld darf ein Ergebnis der Kundensuche nicht loeschen.
+    # Vorhandene Listener und die eigentliche Schluesselsuche bleiben erhalten.
+    guard = "\n  const _nfcKey = document.getElementById('keySearch');\n  const _nfcSmart = document.getElementById('smartSearch');\n  if(_nfcKey && !_nfcKey.value.trim() && _nfcSmart && _nfcSmart.value.trim()){ onSmart(); return; }\n"
+    template = re.sub(r"function\s+onKey\s*\(\s*\)\s*\{", lambda m: m.group(0) + guard, template, count=1)
+    return template
+
+
 def get_suche_template() -> str:
     """Baut das Suche-Template einmalig (nach Re-import gecached).
     Spart bei jedem Streamlit-Re-Run die ~11 String-Patches uebers ~700 KB Template."""
@@ -31299,6 +31375,7 @@ def get_suche_template() -> str:
         _patch_suche_template_kundenart_absetzer_rampe,
         _patch_suche_template_multi_keys,
         _patch_suche_template_optik,
+        _patch_suche_template_robuste_kundensuche,
     ):
         tpl = patch(tpl)
     return tpl
@@ -31611,8 +31688,8 @@ def find_customer_sheet_names(available_names) -> list:
 # Aktuelles Format laut Datei: CSB | SAP | Name | Strasse | Plz | Ort | Mo | Die | Mitt | Don | Fr | Sam
 # Altes Format war unter anderem: Nr | SAP-Nr. | ...
 SPALTEN_ALIASE = {
-    "csb_nummer":   ["CSB", "Nr", "CSB-Nr", "CSB-Nr.", "CSB Nummer", "CSB-Nummer", "Kunden Nr", "Kunden-Nr", "Kundennummer"],
-    "sap_nummer":   ["SAP", "SAP-Nr.", "SAP-Nr", "SAP Nr", "SAP Nummer", "SAP-Nummer"],
+    "csb_nummer":   ["CSB", "CSB-Nr", "CSB-Nr.", "CSB Nummer", "CSB-Nummer", "CSB Kundennummer", "CSB-Kunden-Nr", "CSB Kundennr", "Nr", "Kunden Nr", "Kunden-Nr", "Kundennummer", "Knd-Nr"],
+    "sap_nummer":   ["SAP", "SAP-Nr.", "SAP-Nr", "SAP Nr", "SAP Nummer", "SAP-Nummer", "SAP Kundennummer", "SAP-Kunden-Nr", "SAP Kundennr", "SAP Debitor", "Debitorennummer"],
     "name":         ["Name", "Marktname", "Kundenname", "Marktname / Kundenname"],
     "strasse":      ["Strasse", "Straße", "Str.", "Strasse / Nr", "Straße / Nr"],
     "postleitzahl": ["Plz", "PLZ", "Postleitzahl"],
@@ -31671,7 +31748,7 @@ LIEFERTAGE_MAPPING = {
 def normalize_digits_py(v) -> str:
     if pd.isna(v):
         return ""
-    s = str(v).strip().replace(".0", "")
+    s = re.sub(r"[.,]0+$", "", str(v).strip())
     s = "".join(ch for ch in s if ch.isdigit())
     if not s:
         return ""
@@ -32283,7 +32360,8 @@ def generate_suche_html(excel_file, key_file, logo_file,
 
             csb = _norm_dig(row[csb_idx] if csb_idx is not None and csb_idx < n_cols else "")
             base_entry["csb_nummer"] = csb
-            base_entry["sap_nummer"] = _norm_dig(base_entry.get("sap_nummer", ""))
+            sap_idx = field_columns.get("sap_nummer")
+            base_entry["sap_nummer"] = _norm_dig(row[sap_idx] if sap_idx is not None and sap_idx < n_cols else "")
             base_entry["postleitzahl"] = normalize_postleitzahl_py(base_entry.get("postleitzahl", ""))
             base_entry["schluessel"] = _kmap.get(csb, "")
 
