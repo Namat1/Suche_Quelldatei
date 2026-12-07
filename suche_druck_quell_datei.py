@@ -68,7 +68,7 @@ _boot_log("03 Standardimporte bereit; pandas wird verzögert geladen")
 st.set_page_config(page_title="NFC Generator v50", layout="wide")
 _boot_log("04 Seitenkonfiguration gesetzt")
 
-APP_CACHE_VERSION = "hupa-dashboard-2026-12-07-v62-kundennummernsuche"
+APP_CACHE_VERSION = "hupa-dashboard-2026-12-07-v63-stammdatensuche"
 EXTRA_CACHE_VERSION = "extra-parser-2026-11-29-hupa-malchow-eg-v9"
 TIMEREC_PARSER_VERSION = "timerec-parser-2026-09-20-v3-netto-saturday-contenthash"
 APP_DISPLAY_VERSION = "59"
@@ -31355,6 +31355,37 @@ def _patch_suche_template_robuste_kundensuche(template: str) -> str:
     return template
 
 
+def _patch_suche_template_stammdaten(template: str) -> str:
+    """Kunden ohne Tour mit echten Stammdaten ergaenzen, keine Kunsttouren."""
+    marker = "let allCustomers = [];"
+    if marker not in template:
+        raise ValueError("Kundensuche: allCustomers fehlt im Template.")
+    template = template.replace(marker, "const nfcMasterCustomers = {  };\n" + marker, 1)
+    marker = "  allCustomers = Array.from(map.values());"
+    if marker not in template:
+        raise ValueError("Kundensuche: Kundenindex fehlt im Template.")
+    extra = r"""  for(const [csb, k] of Object.entries(nfcMasterCustomers)){
+    if(!csb || map.has(csb)) continue;
+    const rec = {...k, csb_nummer:csb, touren:[]};
+    rec.sap_nummer = normalizeDigits(rec.sap_nummer);
+    rec.kunden_art = kundenArtIndex[rec.sap_nummer] || '';
+    rec.postleitzahl = normalizeAddressPLZ(rec.postleitzahl);
+    rec.schluessel = normalizeKeyList(keyIndex[csb]);
+    const b = beraterCSBIndex[csb] || {};
+    rec.fachberater = b.name || rec.fachberater || '';
+    rec.fb_phone = rec.fachberater ? pickBeraterPhone(rec.fachberater) : '';
+    rec.market_phone = b.telefon || rec.market_phone || '';
+    rec.market_email = b.email || '';
+    rec.lf_map = {};
+    map.set(csb, rec);
+  }
+"""
+    template = template.replace(marker, extra + marker, 1)
+    template = template.replace("if(Object.keys(tourkundenData).length>0){ buildData(); }", "buildData();", 1)
+    template = template.replace("    setResultsMeta('');\n  }\n}", "    setResultsMeta(($('#smartSearch').value.trim() || $('#keySearch').value.trim()) ? 'Keine Treffer gefunden' : '');\n  }\n}", 1)
+    return template
+
+
 def get_suche_template() -> str:
     """Baut das Suche-Template einmalig (nach Re-import gecached).
     Spart bei jedem Streamlit-Re-Run die ~11 String-Patches uebers ~700 KB Template."""
@@ -31376,6 +31407,7 @@ def get_suche_template() -> str:
         _patch_suche_template_multi_keys,
         _patch_suche_template_optik,
         _patch_suche_template_robuste_kundensuche,
+        _patch_suche_template_stammdaten,
     ):
         tpl = patch(tpl)
     return tpl
@@ -32276,6 +32308,44 @@ def build_rahmentour_map(csv_file) -> dict:
     return result
 
 
+def build_search_master_customers(excel_book) -> dict:
+    """Stammdaten aus Kundenblaettern, auch wenn keine Tour zugeordnet ist."""
+    if excel_book is None:
+        return {}
+    result = {}
+    aliases = dict(SPALTEN_ALIASE)
+    aliases["csb_nummer"] = aliases["csb_nummer"] + ["Kd.-Nr", "Kd-Nr"]
+    aliases["sap_nummer"] = aliases["sap_nummer"] + ["SAP-Nr Debitoren", "SAP-Nr\nDebitoren"]
+    for sheet_name in ("KUNDENDATEN", "KUNDEN_OHNE_TOUR", "KUNDENLISTE"):
+        sheet = find_existing_sheet_name(excel_book.sheet_names, sheet_name)
+        if not sheet:
+            continue
+        df = pd.read_excel(excel_book, sheet_name=sheet)
+        positions = {key: find_column_index(df.columns, names) for key, names in aliases.items()}
+        phone_pos = find_column_index(df.columns, ["Telefon", "Telefonnummer"])
+        for row in df.itertuples(index=False, name=None):
+            def get(pos):
+                return "" if pos is None or pd.isna(row[pos]) else str(row[pos]).strip()
+            raw_csb = get(positions["csb_nummer"])
+            raw_sap = get(positions["sap_nummer"])
+            if not re.fullmatch(r"[0-9]+(?:[.,]0+)?", raw_csb):
+                continue
+            csb = normalize_digits_py(raw_csb)
+            if not csb or csb == "0":
+                continue
+            sap = normalize_digits_py(raw_sap) if re.fullmatch(r"[0-9]+(?:[.,]0+)?", raw_sap) else ""
+            name = get(positions["name"])
+            if not name or not sap or sap == "0":
+                continue
+            record = {key: get(pos) for key, pos in positions.items()}
+            record.update(csb_nummer=csb, sap_nummer=sap, postleitzahl=normalize_postleitzahl_py(record["postleitzahl"]), market_phone=get(phone_pos))
+            target = result.setdefault(csb, {})
+            for key, value in record.items():
+                if value and not target.get(key):
+                    target[key] = value
+    return result
+
+
 def generate_suche_html(excel_file, key_file, logo_file,
                          berater_file, berater_csb_file,
                          lieferhinweis_csv=None, rahmentour_csv=None,
@@ -32400,6 +32470,8 @@ def generate_suche_html(excel_file, key_file, logo_file,
                 except (ValueError, KeyError):
                     continue
 
+    master_customers = build_search_master_customers(excel_book)
+
     if not tour_dict:
         blaetter_info = ", ".join(alle_blaetter) if alle_blaetter else "unbekannt"
         raise ValueError(
@@ -32425,6 +32497,8 @@ def generate_suche_html(excel_file, key_file, logo_file,
         get_suche_template()
         .replace("const tourkundenData   = {  }",
                  f"const tourkundenData   = {_dump(sorted_tours)}")
+        .replace("const nfcMasterCustomers = {  }",
+                 "const nfcMasterCustomers = " + _dump(master_customers).replace("<", "\\u003c"))
         .replace("const keyIndex         = {  }",
                  f"const keyIndex         = {_dump(key_map)}")
         .replace("const beraterIndex     = {  }",
