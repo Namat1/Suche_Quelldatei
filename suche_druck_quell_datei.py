@@ -38352,7 +38352,7 @@ body.nfc-redesign{display:flex;flex-direction:row;background:var(--nfc-bg)!impor
  if(brand){const title=document.createElement('div');title.className='nfc-brand-text';title.innerHTML='Nordfrische Center<small>Fuhrpark &amp; Disposition</small>';brand.append(title);const logo=brand.querySelector('img');function fallback(){if(logo)logo.style.display='none';if(!brand.querySelector('.nfc-brand-mark')){const mark=document.createElement('span');mark.className='nfc-brand-mark';mark.textContent='NFC';brand.prepend(mark);}}if(!logo||!logo.getAttribute('src')||(logo.complete&&!logo.naturalWidth))fallback();else logo.addEventListener('error',fallback,{once:true});}
  const foot=document.createElement('div');foot.className='nfc-nav-footer';foot.textContent='NFC · Fuhrpark & Disposition';nav.append(foot);
  const main=document.createElement('main');main.className='nfc-workspace';main.dataset.area='suche';
- main.innerHTML='<header class="nfc-toolbar"><button type="button" class="nfc-tool-btn nfc-menu-toggle" aria-label="Seitenmenü ein- oder ausklappen" aria-expanded="true">☰</button><div class="nfc-app-title">NFC Fuhrpark &amp; Disposition</div><span class="nfc-date" id="nfc-date-60"></span><select class="nfc-week-select" aria-label="Datenwoche" title="Datenwoche für die Kundensuche"></select><button type="button" class="nfc-tool-btn nfc-build-info">Datenstand</button></header><section class="nfc-hero"><h1>Kundensuche</h1><p>Kunden, Touren und Lieferinformationen schnell finden und weiterverarbeiten.</p><span class="nfc-hero-version"></span></section>';
+ main.innerHTML='<header class="nfc-toolbar"><button type="button" class="nfc-tool-btn nfc-menu-toggle" aria-label="Seitenmenü ein- oder ausklappen" aria-expanded="true">☰</button><div class="nfc-app-title">NFC Fuhrpark &amp; Disposition</div><span class="nfc-date" id="nfc-date-60"></span><select class="nfc-week-select" aria-label="Datenwoche" title="Datenwoche für die Kundensuche"></select></header><section class="nfc-hero"><h1>Kundensuche</h1><p>Kunden, Touren und Lieferinformationen schnell finden und weiterverarbeiten.</p><span class="nfc-hero-version"></span></section>';
  nav.insertAdjacentElement('afterend',main);
  const news=document.getElementById('nfc-news');if(news)main.append(news);
  main.append(frame);document.body.classList.add('nfc-redesign');
@@ -38361,7 +38361,6 @@ body.nfc-redesign{display:flex;flex-direction:row;background:var(--nfc-bg)!impor
  clock();setInterval(clock,60000);
  const meta=typeof APP_GENERATION_META!=='undefined'?APP_GENERATION_META:{};
  main.querySelector('.nfc-hero-version').textContent='NFC Generator v'+(meta.version||'60');
- main.querySelector('.nfc-build-info').addEventListener('click',()=>{if(typeof openBuildInfo==='function')openBuildInfo();});
  const select=main.querySelector('.nfc-week-select');
  if(typeof INSTANCES!=='undefined'){INSTANCES.forEach((inst,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=String(inst.name||('Woche '+(i+1))).replace(/&quot;/g,'"').replace(/&#39;/g,"'");select.append(option);});}
  select.disabled=select.options.length<2;
@@ -40894,6 +40893,7 @@ function hupaRenderDays(){
   if(w)w.value=String(+HUPA_DAYS_WEEKDAY||0);
   var rows=hupaDaysFilteredRows(), days=hupaDaysAggregate(rows), total=rows.reduce(function(a,r){return a+(Number(r.tkt)||0);},0);
   var strongest=days.slice().sort(function(a,b){return b.total-a.total;})[0];
+  days.sort(function(a,b){return b.date_iso.localeCompare(a.date_iso);});
   var avg=days.length?total/days.length:0;
   var kpis=[
     ["TKT gefiltert",hupaNum(total),(HUPA_DAYS_DEST||"Gesamt"),"hp-kpi-total"],
@@ -41007,7 +41007,7 @@ function hupaExportExcel(){
   var raw=[["Datum","Jahr","Monat","Lager","TKT","Bewegung","Fahrer","Kennzeichen","Quelle","Blatt"]];
   (HUPA_DATA||[]).forEach(function(r){raw.push([r.datum||"",+r.jahr||"",+r.monat||"",r.ziel||"",Number(r.tkt)||0,r.bewegung||"",r.fahrer||"",r.kennzeichen||"",r.quelle||"",r.blatt||""]);});
 
-  var dayRows=hupaDaysAggregate(hupaDaysFilteredRows());
+  var dayRows=hupaDaysAggregate(hupaDaysFilteredRows()).sort(function(a,b){return b.date_iso.localeCompare(a.date_iso);});
   var daysExport=[["Tagesauswertung",year||"",HUPA_DAYS_DEST||"Gesamt",HUPA_DAYS_WEEKDAY?hupaWeekdayName(HUPA_DAYS_WEEKDAY):"Alle Wochentage"],["Datum","Wochentag","NMS","Malchow","S&L / Zarrentin","Gesamt","Einträge"]];
   dayRows.forEach(function(a){daysExport.push([hupaDateLabel(a.date_iso),hupaWeekdayName(a.weekday),Number(a["NMS"]||0),Number(a["Malchow"]||0),Number(a["S&L / Zarrentin"]||0),Number(a.total||0),Number(a.count||0)]);});
 
@@ -42241,60 +42241,65 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')closeBuildI
 
   <div id="panel-tel" style="display:none;flex:1;overflow-y:auto;font-family:'Segoe UI',Arial,sans-serif;">
     <style>
-      #panel-tel{{--tink:#0f1f33;--tacc:#1e6091;background:linear-gradient(180deg,#eef3f9 0%,#f5f8fc 100%);}}
-      #panel-tel .tel-wrap{{max-width:1060px;margin:0 auto;padding:0 20px 40px;}}
-      #panel-tel .tel-head{{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#f3f7fc 0%,rgba(243,247,252,.92) 100%);backdrop-filter:blur(6px);padding:18px 0 14px;margin-bottom:6px;}}
-      #panel-tel .tel-title{{display:flex;align-items:center;gap:12px;margin-bottom:12px;}}
-      #panel-tel .tel-ico{{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#1e6091,#3aa0d8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 8px 18px rgba(30,96,145,.25);flex-shrink:0;}}
-      #panel-tel .tel-h{{font-size:19px;font-weight:950;letter-spacing:-.4px;color:var(--tink);line-height:1.05;}}
-      #panel-tel .tel-sub{{font-size:11.5px;font-weight:700;color:#64748b;margin-top:2px;}}
-      #panel-tel .tel-count{{margin-left:auto;font-size:12px;font-weight:850;color:var(--tacc);background:#e8f1fb;border:1px solid #cfe0f1;border-radius:999px;padding:4px 12px;white-space:nowrap;font-variant-numeric:tabular-nums;}}
+      #panel-tel{{--tink:#10243d;--tacc:#155a96;--tsoft:#eef5fc;background:linear-gradient(180deg,#edf3f9 0%,#f6f9fc 100%);}}
+      #panel-tel .tel-wrap{{max-width:1180px;margin:0 auto;padding:18px 22px 40px;}}
+      #panel-tel .tel-head{{position:sticky;top:0;z-index:6;background:rgba(237,243,249,.92);backdrop-filter:blur(8px);padding:0 0 14px;margin-bottom:14px;}}
+      #panel-tel .tel-head-card{{background:linear-gradient(180deg,#ffffff 0%,#f8fbfe 100%);border:1px solid #d8e5f1;border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px rgba(17,36,61,.07);}}
+      #panel-tel .tel-title{{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap;}}
+      #panel-tel .tel-ico{{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#0f4f85,#2c7fc2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 10px 24px rgba(21,90,150,.24);flex-shrink:0;}}
+      #panel-tel .tel-h{{font-size:22px;font-weight:950;letter-spacing:-.5px;color:var(--tink);line-height:1.02;}}
+      #panel-tel .tel-sub{{font-size:12px;font-weight:700;color:#61758b;margin-top:4px;}}
+      #panel-tel .tel-count{{margin-left:auto;font-size:12px;font-weight:900;color:#0f4f85;background:#eaf3fb;border:1px solid #cfe0f1;border-radius:999px;padding:6px 13px;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 rgba(255,255,255,.9);}}
       #panel-tel .tel-controls{{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}}
-      #panel-tel .tel-searchwrap{{position:relative;flex:1;min-width:220px;max-width:460px;}}
-      #panel-tel .tel-sicon{{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.5;pointer-events:none;}}
-      #panel-tel .tel-search{{width:100%;padding:10px 14px 10px 35px;border:1.5px solid #cdddee;border-radius:11px;font-size:13px;font-family:inherit;font-weight:600;outline:none;background:#fff;color:var(--tink);box-shadow:0 1px 3px rgba(30,96,145,.05);transition:border-color .14s,box-shadow .14s;}}
-      #panel-tel .tel-search:focus{{border-color:var(--tacc);box-shadow:0 0 0 3px rgba(30,96,145,.13);}}
-      #panel-tel .tel-pdf{{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border:1.5px solid #cdddee;border-radius:11px;background:#fff;color:var(--tacc);font-size:12.5px;font-weight:850;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s;}}
-      #panel-tel .tel-pdf:hover{{background:#eef5fc;border-color:#bcd4ec;}}
-      #panel-tel .tel-group{{margin-bottom:20px;}}
-      #panel-tel .tel-group-h{{display:flex;align-items:center;gap:9px;margin-bottom:9px;padding-bottom:7px;border-bottom:1.5px solid #dbe7f3;}}
-      #panel-tel .tel-group-n{{font-size:12px;font-weight:950;text-transform:uppercase;letter-spacing:.6px;color:var(--tacc);}}
-      #panel-tel .tel-group-c{{font-size:10.5px;font-weight:800;color:#64748b;background:#fff;border:1px solid #dbe7f3;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums;}}
-      #panel-tel .tel-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:10px;}}
-      #panel-tel .tel-card{{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:11px 12px;box-shadow:0 3px 10px rgba(15,31,51,.04);transition:transform .12s,box-shadow .12s,border-color .12s;}}
-      #panel-tel .tel-card:hover{{transform:translateY(-1px);box-shadow:0 8px 20px rgba(15,31,51,.09);border-color:#cfe0f1;}}
-      #panel-tel .tel-av{{flex-shrink:0;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;letter-spacing:.3px;}}
-      #panel-tel .tel-body{{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;}}
-      #panel-tel .tel-name{{font-size:13.5px;font-weight:850;color:var(--tink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}}
-      #panel-tel .tel-num{{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:var(--tacc);text-decoration:none;font-variant-numeric:tabular-nums;letter-spacing:.2px;width:fit-content;}}
-      #panel-tel .tel-num:hover{{text-decoration:underline;}}
-      #panel-tel .tel-num-i{{color:#7aa0c4;font-weight:400;font-size:12px;}}
-      #panel-tel .tel-role{{display:inline-block;width:fit-content;margin-top:3px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:999px;padding:1px 8px;}}
-      #panel-tel .tel-mail{{display:inline-block;width:fit-content;margin-top:2px;font-size:11px;font-weight:700;color:#64748b;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}}
+      #panel-tel .tel-searchwrap{{position:relative;flex:1;min-width:260px;}}
+      #panel-tel .tel-sicon{{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.55;pointer-events:none;}}
+      #panel-tel .tel-search{{width:100%;height:44px;padding:10px 14px 10px 40px;border:1.5px solid #d0dfec;border-radius:13px;font-size:13px;font-family:inherit;font-weight:700;outline:none;background:#fff;color:var(--tink);box-shadow:0 2px 6px rgba(21,90,150,.05);transition:border-color .14s,box-shadow .14s,transform .14s;}}
+      #panel-tel .tel-search:focus{{border-color:var(--tacc);box-shadow:0 0 0 4px rgba(21,90,150,.12);transform:translateY(-1px);}}
+      #panel-tel .tel-pdf{{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 16px;border:1.5px solid #d0dfec;border-radius:13px;background:#fff;color:var(--tacc);font-size:12.5px;font-weight:900;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,transform .12s,box-shadow .12s;box-shadow:0 2px 6px rgba(21,90,150,.04);}}
+      #panel-tel .tel-pdf:hover{{background:#eef5fc;border-color:#bcd4ec;transform:translateY(-1px);box-shadow:0 8px 16px rgba(21,90,150,.10);}}
+      #panel-tel .tel-group{{margin-bottom:16px;background:linear-gradient(180deg,#ffffff 0%,#fbfdff 100%);border:1px solid #d9e4ef;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(15,31,51,.05);}}
+      #panel-tel .tel-group-h{{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e4edf5;}}
+      #panel-tel .tel-group-h::before{{content:'°E';display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:#edf5fd;color:var(--tacc);font-size:13px;font-weight:900;flex-shrink:0;}}
+      #panel-tel .tel-group-n{{font-size:12px;font-weight:950;text-transform:uppercase;letter-spacing:.7px;color:var(--tacc);}}
+      #panel-tel .tel-group-c{{margin-left:auto;font-size:11px;font-weight:900;color:#516678;background:#f7fafc;border:1px solid #dbe7f3;border-radius:999px;padding:4px 10px;font-variant-numeric:tabular-nums;}}
+      #panel-tel .tel-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;}}
+      #panel-tel .tel-card{{display:flex;align-items:flex-start;gap:12px;background:linear-gradient(180deg,#ffffff 0%,#fdfefe 100%);border:1px solid #e2eaf2;border-radius:15px;padding:14px;box-shadow:0 3px 10px rgba(15,31,51,.04);transition:transform .12s,box-shadow .12s,border-color .12s;}}
+      #panel-tel .tel-card:hover{{transform:translateY(-2px);box-shadow:0 12px 24px rgba(15,31,51,.10);border-color:#c9dced;}}
+      #panel-tel .tel-av{{flex-shrink:0;width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;letter-spacing:.3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8);}}
+      #panel-tel .tel-body{{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px;}}
+      #panel-tel .tel-name{{font-size:14px;font-weight:900;color:var(--tink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;}}
+      #panel-tel .tel-num{{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:900;color:var(--tacc);text-decoration:none;font-variant-numeric:tabular-nums;letter-spacing:.2px;width:fit-content;padding:5px 9px 5px 8px;background:#eef5fc;border:1px solid #d7e6f4;border-radius:11px;}}
+      #panel-tel .tel-num:hover{{text-decoration:none;background:#e6f1fb;border-color:#bfd4e8;}}
+      #panel-tel .tel-num-i{{color:#5f8eb8;font-weight:400;font-size:12px;}}
+      #panel-tel .tel-role{{display:inline-block;width:fit-content;margin-top:2px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.45px;color:#8a4b08;background:#fff5cc;border:1px solid #f3cd4e;border-radius:999px;padding:3px 9px;}}
+      #panel-tel .tel-mail{{display:inline-block;width:fit-content;margin-top:1px;font-size:11px;font-weight:700;color:#61758b;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}}
       #panel-tel .tel-mail:hover{{color:var(--tacc);text-decoration:underline;}}
-      #panel-tel .tel-copy{{flex-shrink:0;width:32px;height:32px;border-radius:9px;border:1px solid #e2e8f0;background:#f8fafc;color:#64748b;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .12s,color .12s,border-color .12s;}}
-      #panel-tel .tel-copy:hover{{background:#eef5fc;color:var(--tacc);border-color:#cfe0f1;}}
+      #panel-tel .tel-copy{{flex-shrink:0;width:36px;height:36px;border-radius:11px;border:1px solid #dbe7f3;background:#f8fbfe;color:#54708c;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .12s,color .12s,border-color .12s,transform .12s;box-shadow:0 2px 6px rgba(15,31,51,.04);}}
+      #panel-tel .tel-copy:hover{{background:#eef5fc;color:var(--tacc);border-color:#c8dbec;transform:translateY(-1px);}}
       #panel-tel .tel-copy.copied{{background:#ecfdf5;color:#16a34a;border-color:#bbf7d0;}}
-      #panel-tel .tel-empty{{color:#94a3b8;padding:60px;text-align:center;font-size:14px;}}
-      @media (prefers-reduced-motion:reduce){{#panel-tel .tel-card{{transition:none;}}}}
+      #panel-tel .tel-empty{{color:#7c8ea1;padding:64px 20px;text-align:center;font-size:14px;background:#fff;border:1px dashed #cfe0f1;border-radius:18px;}}
+      @media (max-width:760px){{#panel-tel .tel-wrap{{padding:14px 14px 34px;}}#panel-tel .tel-head-card{{padding:16px;}}#panel-tel .tel-count{{margin-left:0;}}#panel-tel .tel-grid{{grid-template-columns:1fr;}}}}
+      @media (prefers-reduced-motion:reduce){{#panel-tel .tel-card,#panel-tel .tel-pdf,#panel-tel .tel-search,#panel-tel .tel-copy{{transition:none;}}}}
     </style>
     <div class="tel-wrap">
       <div class="tel-head">
-        <div class="tel-title">
-          <span class="tel-ico">&#128222;</span>
-          <div>
-            <div class="tel-h">Telefonliste</div>
-            <div class="tel-sub">Fachberater &amp; Kontakte &middot; klick auf die Nummer zum Anrufen</div>
+        <div class="tel-head-card">
+          <div class="tel-title">
+            <span class="tel-ico">&#128222;</span>
+            <div>
+              <div class="tel-h">Telefonliste</div>
+              <div class="tel-sub">Fachberater &amp; Kontakte &middot; Nummer direkt anklicken oder Kontakt exportieren</div>
+            </div>
+            <span id="tel-count" class="tel-count"></span>
           </div>
-          <span id="tel-count" class="tel-count"></span>
-        </div>
-        <div class="tel-controls">
-          <div class="tel-searchwrap">
-            <span class="tel-sicon">&#128269;</span>
-            <input id="tel-search" class="tel-search" placeholder="Name oder Nummer suchen..." oninput="telFilter(this.value)">
+          <div class="tel-controls">
+            <div class="tel-searchwrap">
+              <span class="tel-sicon">&#128269;</span>
+              <input id="tel-search" class="tel-search" placeholder="Name, Gruppe oder Nummer suchen..." oninput="telFilter(this.value)">
+            </div>
+            <button class="tel-pdf" onclick="telExcel()">&#128202; Excel</button>
+            <button class="tel-pdf" onclick="telPDF()">&#128196; PDF</button>
           </div>
-          <button class="tel-pdf" onclick="telExcel()">&#128202; Excel</button>
-          <button class="tel-pdf" onclick="telPDF()">&#128196; PDF</button>
         </div>
       </div>
       <div id="tel-content" class="tel-content"></div>
