@@ -68,7 +68,7 @@ _boot_log("03 Standardimporte bereit; pandas wird verzögert geladen")
 st.set_page_config(page_title="NFC Generator v60", layout="wide")
 _boot_log("04 Seitenkonfiguration gesetzt")
 
-APP_CACHE_VERSION = "hupa-dashboard-2026-12-07-v63-stammdatensuche-design60"
+APP_CACHE_VERSION = "hupa-dashboard-2026-12-07-v63-stammdatensuche-design60-startfix"
 EXTRA_CACHE_VERSION = "extra-parser-2026-11-29-hupa-malchow-eg-v9"
 TIMEREC_PARSER_VERSION = "timerec-parser-2026-09-20-v3-netto-saturday-contenthash"
 APP_DISPLAY_VERSION = "60"
@@ -38279,6 +38279,8 @@ body.nfc-redesign{display:flex;flex-direction:row;background:var(--nfc-bg)!impor
 .nfc-hero-version{position:absolute;right:24px;top:18px;border:1px solid #c8d8e9;background:#ffffffa8;padding:5px 10px;border-radius:20px;font-size:11px;color:#294968;font-weight:600;}
 .nfc-redesign .frame-wrap{height:auto;flex:1;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;}
 .nfc-redesign .frame-wrap>iframe{min-height:0;}
+.nfc-redesign .frame-wrap>#frame-suche{width:calc(100% - 40px);margin:0 20px;align-self:stretch;}
+@media(max-width:720px){.nfc-redesign .frame-wrap>#frame-suche{width:calc(100% - 24px);margin:0 12px;}.nfc-redesign #nfc-news{width:calc(100% - 24px);margin-left:12px;margin-right:12px;}}
 .nfc-redesign .frame-wrap>[id^="panel-"]{min-width:0;min-height:0;}
 .nfc-redesign .frame-wrap>[id^="panel-"]:not([id="panel-tz"]):not([id="panel-rvv"]){background:var(--nfc-bg)!important;}
 .nfc-redesign .frame-wrap h1,.nfc-redesign .frame-wrap h2{font-family:'Segoe UI',Arial,sans-serif;letter-spacing:-.35px;}
@@ -38303,7 +38305,7 @@ body.nfc-redesign{display:flex;flex-direction:row;background:var(--nfc-bg)!impor
 .nfc-redesign .nfc-news-item{background:#fff;border-radius:6px;padding:11px 14px;border-color:#d6e0eb;}
 .nfc-redesign .nfc-news-item strong{font-size:14px;color:#102846;margin:4px 0 6px;}
 .nfc-redesign .nfc-news-message{line-height:1.55;}
-@media(max-width:720px){.nfc-redesign #nfc-news .nfc-news-hint{display:none;}.nfc-redesign #nfc-news summary::after{margin-left:auto;}}
+@media(max-width:720px){.nfc-redesign #nfc-news{width:calc(100% - 24px);margin-left:12px;margin-right:12px;}.nfc-redesign #nfc-news .nfc-news-hint{display:none;}.nfc-redesign #nfc-news summary::after{margin-left:auto;}}
 .nfc-redesign .nfc-workspace:not([data-area=suche]) #nfc-news{display:none!important;}
 .nfc-redesign .nfc-workspace:not([data-area=suche]) .nfc-hero{display:none;}
 .nfc-redesign button:focus-visible,.nfc-redesign summary:focus-visible,.nfc-redesign select:focus-visible{outline:2px solid #ffcf00;outline-offset:2px;}
@@ -41819,6 +41821,21 @@ def _render_dashboard_html(
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Fuhrpark NFC</title>
+<style id="nfc-start-style">
+#nfc-start-mask{{position:fixed;inset:0;z-index:300000;display:grid;place-items:center;background:#edf3f9;font-family:'Segoe UI',Arial,sans-serif;color:#102846;}}
+#nfc-start-mask[hidden]{{display:none!important;}}
+#nfc-start-card{{width:min(380px,calc(100% - 40px));box-sizing:border-box;padding:32px;text-align:center;background:#fff;border:1px solid #d1deec;border-radius:14px;box-shadow:0 16px 48px #082c5420;}}
+#nfc-start-brand{{color:#082c54;font-size:30px;font-weight:900;font-style:italic;display:inline-block;border-bottom:4px solid #ffcf00;padding:0 12px 4px;margin-bottom:16px;}}
+#nfc-start-title{{font-size:19px;font-weight:750;margin:0 0 8px;}}
+#nfc-start-status{{font-size:13px;color:#526780;line-height:1.5;margin:0;}}
+#nfc-start-track{{height:5px;border-radius:5px;overflow:hidden;background:#dce7f3;margin-top:22px;}}
+#nfc-start-track::before{{content:'';display:block;width:40%;height:100%;border-radius:5px;background:#ffcf00;animation:nfc-start-slide 1.2s ease-in-out infinite alternate;}}
+@keyframes nfc-start-slide{{from{{transform:translateX(0)}}to{{transform:translateX(150%)}}}}
+@media(prefers-reduced-motion:reduce){{#nfc-start-track::before{{animation:none;width:100%;}}}}
+#nfc-start-retry{{margin-top:16px;padding:8px 14px;border:1px solid #b7c8dc;border-radius:7px;background:#082c54;color:white;cursor:pointer;}}
+#nfc-start-retry[hidden]{{display:none!important;}}
+@media print{{#nfc-start-mask{{display:none!important;}}}}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>window.__XLSX_CE__ = window.XLSX;</script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
@@ -41981,6 +41998,18 @@ iframe.active{{display:block}}
 </style>
 </head>
 <body>
+<div id="nfc-start-mask" role="status" aria-live="polite"><div id="nfc-start-card"><div id="nfc-start-brand">NFC</div><div id="nfc-start-title">Fuhrpark &amp; Disposition</div><p id="nfc-start-status">Anwendung wird geladen …</p><div id="nfc-start-track" aria-hidden="true"></div><button id="nfc-start-retry" type="button" hidden onclick="location.reload()">Neu laden</button></div></div>
+<script>
+window.nfcStartFailed=function(err){{
+ console.error('NFC-Start:',err);
+ var mask=document.getElementById('nfc-start-mask');if(!mask||mask.hidden)return;
+ document.getElementById('nfc-start-status').textContent='Die Anwendung konnte nicht vollständig geladen werden. Bitte erneut laden.';
+ document.getElementById('nfc-start-track').hidden=true;
+ document.getElementById('nfc-start-retry').hidden=false;
+}};
+window.nfcStartTimer=setTimeout(function(){{window.nfcStartFailed('Zeitüberschreitung beim Start');}},45000);
+window.nfcStartReady=function(){{clearTimeout(window.nfcStartTimer);document.getElementById('nfc-start-mask').hidden=true;}};
+</script>
 
 <nav class="topnav">
   <div class="topnav-logo-wrap nav-logo-side">
@@ -43642,13 +43671,31 @@ function showArea(s) {{
 
 if(INSTANCES.length > 0) {{
   (async function() {{
-    await loadEmbeddedData();
-    document.getElementById("frame-suche").srcdoc = await b64ChunksToString(INSTANCES[0].s);
-    document.getElementById("frame-druck" ).srcdoc = await b64ChunksToString(INSTANCES[0].d);
-    updateInstLabels();
-    fwInitDatePicker();
+    try {{
+      await loadEmbeddedData();
+      var searchFrame = document.getElementById("frame-suche");
+      var searchHtml = await b64ChunksToString(INSTANCES[0].s);
+      var searchReady = new Promise(function(resolve) {{
+        function onSearchLoad() {{
+          // Ignore the initial about:blank load event.
+          var doc = searchFrame.contentDocument;
+          if(!doc || !doc.getElementById('nfc-search-design-60')) return;
+          searchFrame.removeEventListener('load', onSearchLoad);
+          resolve();
+        }}
+        searchFrame.addEventListener('load', onSearchLoad);
+        searchFrame.srcdoc = searchHtml;
+      }});
+      document.getElementById("frame-druck" ).srcdoc = await b64ChunksToString(INSTANCES[0].d);
+      updateInstLabels();
+      fwInitDatePicker();
+      await searchReady;
+      // Reveal only once the final sidebar and the search iframe are ready.
+      if(!document.querySelector('.nfc-workspace')) throw new Error('NFC-Layout nicht initialisiert');
+      requestAnimationFrame(function(){{requestAnimationFrame(window.nfcStartReady);}});
+    }} catch(err) {{ window.nfcStartFailed(err); }}
   }})();
-}}
+}} else {{ window.nfcStartFailed('Keine Datenwoche vorhanden'); }}
 
 var normalInstData = null;  // ALL_DATA der Normalwochen (Instanz 0)
 window.addEventListener("message", function(e) {{
@@ -47269,6 +47316,7 @@ html:has(#nfc-news:not([hidden])),body:has(#nfc-news:not([hidden])){background:#
  refresh(true);setInterval(function(){refresh(false);},60000);
  // Align with the outer search card inside the same-origin srcdoc iframe.
  function alignNews(){
+   if(document.body.classList.contains('nfc-redesign')){box.style.removeProperty('width');box.style.removeProperty('max-width');box.style.removeProperty('margin-left');box.style.removeProperty('margin-right');return;}
    const frame=document.getElementById('frame-suche');
    if(!frame || !frame.getBoundingClientRect().width)return;
    try {
@@ -47298,7 +47346,7 @@ html:has(#nfc-news:not([hidden])),body:has(#nfc-news:not([hidden])){background:#
    if(frame)frame.addEventListener('load',alignNews);
    window.addEventListener('resize',alignNews);
    alignNews();
-   setInterval(alignNews,1000);
+   if(!document.body.classList.contains('nfc-redesign'))setInterval(alignNews,1000);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindNewsAlignment,{once:true});else bindNewsAlignment();
 })();</script>"""
