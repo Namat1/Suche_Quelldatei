@@ -38444,7 +38444,7 @@ body.nfc-redesign{display:flex;flex-direction:row;background:var(--nfc-bg)!impor
 
 
 def _nfc_remaining_professional(source: str) -> str:
-    """Weitere NFC-Oberflächen; nur HTML/CSS und optionale Übersichten."""
+    """Weitere NFC-Oberflächen; nur HTML/CSS."""
     css = r"""<style id="nfc-remaining-professional">
 @media screen {
 .nfc-redesign :is(#panel-fa,#panel-fa-bewertung,#panel-spesen,#panel-zulage,#panel-sped,#panel-sped-graph,#panel-calendar,#panel-module,#panel-azubi,#panel-wa-heat,#panel-wa-gruppe,#panel-wa-kurve,#panel-wa-rhythm){background:#eaf1f8!important;min-width:0;min-height:0;}
@@ -38490,27 +38490,48 @@ def _nfc_remaining_professional(source: str) -> str:
 .nfc-redesign :is(#panel-wa-heat,#panel-wa-gruppe,#panel-wa-kurve,#panel-wa-rhythm){padding:20px!important;}
 .nfc-redesign .nfc-pro-doc .nfc-pro-head{margin:0 0 14px;}
 .nfc-redesign .nfc-pro-doc .nfc-pro-head button:not(:disabled){background:#fff;color:#123c64;}
-.nfc-redesign #panel-nfc-home,.nfc-redesign #panel-nfc-documents{flex:1;min-height:0;overflow:auto;padding:20px;}
-.nfc-home-shell{max-width:1500px;margin:auto;}
-.nfc-home-shell .nfc-pro-head{margin:0 0 18px;}
-.nfc-home-kpis,.nfc-home-links,.nfc-doc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:20px;}
-.nfc-home-kpi,.nfc-home-link,.nfc-doc-link{background:#fff;border:1px solid #d5e1ed;border-radius:10px;padding:16px;text-align:left;color:#153b60;box-shadow:0 3px 9px #0b315b0a;min-width:0;font:inherit;}
-.nfc-home-kpi{border-top:3px solid #2b6fa9;}
-.nfc-home-kpi strong{display:block;font-size:27px;font-weight:750;line-height:1.3;font-variant-numeric:tabular-nums;}
-.nfc-home-kpi span,.nfc-home-note{font-size:12px;color:#536b83;line-height:1.5;}
-.nfc-home-link,.nfc-doc-link{cursor:pointer;display:flex;align-items:center;gap:12px;font-weight:650;}
-.nfc-home-link:hover,.nfc-doc-link:hover{border-color:#8cafd0;background:#f8fbff;box-shadow:inset 3px 0 #ffcf00;}
-.nfc-home-link svg,.nfc-doc-link svg{width:22px;height:22px;flex-shrink:0;stroke:#155a96;fill:none;stroke-width:1.7;}
-.nfc-home-shell h3{margin:18px 0 10px;font-size:15px;color:#123c64;}
-.nfc-doc-search{box-sizing:border-box;width:min(100%,520px);margin-bottom:16px;padding:10px 12px;border:1px solid #b9cce0;border-radius:7px;font:inherit;background:#fff;color:#173b68;}
-.nfc-redesign .nfc-workspace[data-area="nfc-home"] #nfc-news{display:block!important;}
 .nfc-redesign .nfc-pro-loading{display:none;align-items:center;gap:8px;color:#536b83;font-size:12px;padding:8px 0;}
 .nfc-redesign .nfc-pro-loading.visible{display:flex;}
 .nfc-pro-spinner{width:15px;height:15px;border:2px solid #d5e1ed;border-top-color:#155a96;border-radius:50%;animation:nfc-pro-spin .8s linear infinite;}
 @keyframes nfc-pro-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.nfc-pro-spinner{animation:none}}
-@media(max-width:850px){.nfc-redesign .nfc-pro-head{margin:12px 12px 10px;padding:13px!important;}.nfc-redesign .nfc-pro-split{margin:0 12px 12px;gap:8px;}.nfc-redesign .nfc-pro-list{width:155px!important;}.nfc-redesign :is(#panel-nfc-home,#panel-nfc-documents,#panel-calendar,#panel-wa-heat,#panel-wa-gruppe,#panel-wa-kurve,#panel-wa-rhythm){padding:12px!important;}.nfc-redesign #zulage-graph-grid{grid-template-columns:minmax(0,1fr)!important;}}
+@media(max-width:850px){.nfc-redesign .nfc-pro-head{margin:12px 12px 10px;padding:13px!important;}.nfc-redesign .nfc-pro-split{margin:0 12px 12px;gap:8px;}.nfc-redesign .nfc-pro-list{width:155px!important;}.nfc-redesign :is(#panel-calendar,#panel-wa-heat,#panel-wa-gruppe,#panel-wa-kurve,#panel-wa-rhythm){padding:12px!important;}.nfc-redesign #zulage-graph-grid{grid-template-columns:minmax(0,1fr)!important;}}
 }
+/* NFC: einheitliche Kopfbereiche – nur Schichten/Tachograph und Telefonliste. */
+.nfc-redesign #panel-fa > div:first-child,
+.nfc-redesign #panel-fa #fa-detail-panel .nfc-fa-detail-head,
+.nfc-redesign #panel-tel .tel-head-card{
+  background:linear-gradient(112deg,#0b315b,#174f80)!important;
+  color:#fff!important;border:1px solid #174b79!important;
+  border-left:4px solid #ffcf00!important;border-radius:12px!important;
+  box-shadow:0 4px 12px #0b315b16!important;
+}
+.nfc-redesign #panel-fa > div:first-child{margin:16px 20px 12px;padding:16px 20px!important;}
+.nfc-redesign #panel-fa > div:first-child h2,
+.nfc-redesign #panel-fa .nfc-fa-detail-head .nfc-fa-detail-title,
+.nfc-redesign #panel-tel .tel-head-card .tel-h{color:#fff!important;font-size:21px!important;font-weight:750!important;}
+.nfc-redesign #panel-fa > div:first-child .nfc-pro-desc,
+.nfc-redesign #panel-fa .nfc-fa-detail-head .nfc-fa-detail-sub,
+.nfc-redesign #panel-fa .nfc-fa-detail-head label,
+.nfc-redesign #panel-tel .tel-head-card .tel-sub{color:#d5e5f4!important;}
+.nfc-redesign #panel-fa > div:first-child #fa-stats,
+.nfc-redesign #panel-fa > div:first-child #fa-stats *{color:#e5eff9!important;}
+.nfc-redesign #panel-fa > div:first-child :is(input,select),
+.nfc-redesign #panel-fa .nfc-fa-detail-head select{background:#fff!important;color:#163b61!important;border:1px solid #c9d9e8!important;border-radius:7px!important;min-height:36px;box-shadow:none!important;}
+.nfc-redesign #panel-fa .nfc-fa-detail-head{padding:16px 20px!important;margin-bottom:14px!important;}
+.nfc-redesign #panel-fa .nfc-fa-detail-head button{background:#ffcf00!important;color:#102846!important;border:1px solid #d5ab00!important;border-radius:7px!important;min-height:36px;box-shadow:none!important;}
+.nfc-redesign #panel-fa .nfc-fa-detail-head button:hover{background:#ffe067!important;}
+.nfc-redesign #panel-fa .nfc-fa-detail-head .nfc-fa-detail-count{background:#fff!important;color:#163b61!important;border:1px solid #d5e1ed!important;}
+.nfc-redesign #panel-tel .tel-wrap{max-width:none;padding:16px 20px 40px;}
+.nfc-redesign #panel-tel .tel-head-card{padding:16px 20px!important;}
+.nfc-redesign #panel-tel .tel-head-card .tel-ico{background:#ffffff18;color:#ffcf00;box-shadow:none;border:1px solid #ffffff36;}
+.nfc-redesign #panel-tel .tel-head-card .tel-count{background:#ffffff18;color:#fff;border:1px solid #ffffff36;box-shadow:none;}
+.nfc-redesign #panel-tel .tel-head-card .tel-search{box-sizing:border-box;border-radius:7px!important;box-shadow:none;}
+.nfc-redesign #panel-tel .tel-head-card .tel-searchwrap{min-width:min(260px,100%);}
+.nfc-redesign #panel-tel .tel-head-card .tel-pdf{background:#ffcf00!important;color:#102846!important;border:1px solid #d5ab00!important;border-radius:7px!important;box-shadow:none!important;}
+.nfc-redesign #panel-tel .tel-head-card .tel-pdf:hover{background:#ffe067!important;}
+@media(max-width:850px){.nfc-redesign #panel-fa > div:first-child{margin:12px 12px 10px;padding:13px!important;}.nfc-redesign #panel-tel .tel-wrap{padding:12px 12px 30px;}.nfc-redesign #panel-tel .tel-head-card,.nfc-redesign #panel-fa .nfc-fa-detail-head{padding:13px!important;}}
+
 </style>"""
     js = r"""<script id="nfc-remaining-init">
 (function(){
@@ -38529,23 +38550,7 @@ def _nfc_remaining_professional(source: str) -> str:
  const cal=$('panel-calendar');if(cal){const shell=cal.querySelector('.cal-shell');if(shell){const h=document.createElement('div');h.className='nfc-pro-head';h.style.margin='0 0 12px';title(h,'Logistikkalender','Werkstatttermine, Feiertage und Ferien');shell.prepend(h);const old=shell.querySelector('.cal-toolbar > strong:first-child');if(old)old.remove();}}
  const docs=['bus','arzt','versp','knapp','schluessel','entgelt','schaden','maengel','lkw_uebergabe','reinigung','staplerschock','voll_tkt','voll_leergut','voll_leerrollis','kundeninfo_satten','einarbeitung','reisekosten','balzer','termine'];
  docs.forEach(id=>{const p=$('panel-'+id);if(!p)return;const h=p.querySelector(':scope > div:first-child > div:first-child');if(!h||!h.querySelector('h2'))return;p.classList.add('nfc-pro-doc');h.classList.add('nfc-pro-head');const a=h.querySelector('h2');if(a&&a.nextElementSibling&&a.nextElementSibling.tagName==='P')a.nextElementSibling.classList.add('nfc-pro-desc');});
- const svg=(path)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
- const pageIcon=svg('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>');
- const homeIcon=svg('<path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/>');
- const jumpIcon=svg('<path d="M5 12h14m-6-6 6 6-6 6"/>');
- const home=document.createElement('section');home.id='panel-nfc-home';home.style.display='none';home.innerHTML='<div class="nfc-home-shell"><div class="nfc-pro-head"><div class="nfc-pro-title"><h2>Operative Übersicht</h2><div class="nfc-pro-desc">NFC · Fuhrpark &amp; Disposition</div></div></div><div class="nfc-pro-loading" id="nfc-home-loading"><span class="nfc-pro-spinner"></span>Daten werden geladen …</div><h3>Importierter Datenbestand</h3><div class="nfc-home-kpis" id="nfc-home-kpis"></div><p class="nfc-home-note">Bestandszahlen aller importierten Datensätze, keine Live- oder Tageskennzahlen.</p><h3>Schnellzugriff</h3><div class="nfc-home-links" id="nfc-home-links"></div></div>';frame.prepend(home);
- const doc=document.createElement('section');doc.id='panel-nfc-documents';doc.style.display='none';doc.innerHTML='<div class="nfc-home-shell"><div class="nfc-pro-head"><div class="nfc-pro-title"><h2>Dokumentencenter</h2><div class="nfc-pro-desc">Infos &amp; Aushänge · vorhandene Dokumente und Formulare</div></div></div><input class="nfc-doc-search" type="search" placeholder="Dokument suchen …" aria-label="Dokument suchen"><div class="nfc-doc-grid"></div><p class="nfc-home-note" role="status"></p></div>';frame.prepend(doc);
- function navButton(id,label,icon){const b=document.createElement('button');b.type='button';b.id='btn-'+id;b.className='nav-btn';b.innerHTML=icon.replace('<svg ','<svg class="nfc-nav-icon" ')+'<span class="nfc-nav-label"></span>';b.lastChild.textContent=label;b.title=label;b.onclick=()=>showArea(id);return b;}
- const hb=navButton('nfc-home','Übersicht',homeIcon);rows.prepend(hb);
- const db=navButton('nfc-documents','Dokumentencenter',pageIcon);const infos=$('dd-infos');if(infos)infos.after(db);else rows.append(db);
- const quick=[['suche','Kundensuche'],['tz','Tourzuordnung'],['gk','Großkunden'],['tel','Telefonliste'],['sam','Wochenendeinsätze'],['calendar','Kalender'],['nfc-documents','Dokumentencenter']];
- quick.forEach(([id,label])=>{if(!$(id==='suche'?'btn-suche':'btn-'+id))return;const b=document.createElement('button');b.type='button';b.className='nfc-home-link';b.innerHTML=jumpIcon+'<span></span>';b.lastChild.textContent=label;b.onclick=()=>showArea(id);$('nfc-home-links').append(b);});
- function len(x){return Array.isArray(x)?x.length:null;}
- function renderHome(){const k=$('nfc-home-kpis');k.replaceChildren();let values=[['Datenwochen',typeof INSTANCES!=='undefined'?len(INSTANCES):null],['Großkunden',typeof GK_DATA!=='undefined'?len(GK_DATA):null],['Kontakte',typeof TEL_DATA!=='undefined'&&Array.isArray(TEL_DATA)?TEL_DATA.reduce((n,g)=>n+(Array.isArray(g.personen)?g.personen.length:0),0):null],['Fahrer mit Wochenendeinsätzen',typeof SAM_DATA!=='undefined'?len(SAM_DATA):null],['Speditionen im Katalog',typeof SPED_DATA!=='undefined'?len(SPED_DATA.katalog):null],['Erfasste Spediteursfahrten',typeof SPED_DATA!=='undefined'?len(SPED_DATA.fahrten):null]];values.forEach(([label,n])=>{const c=document.createElement('div');c.className='nfc-home-kpi';const v=document.createElement('strong');v.textContent=n===null?'–':n.toLocaleString('de-DE');const l=document.createElement('span');l.textContent=label;c.append(v,l);k.append(c);});}
- function openHome(){const load=$('nfc-home-loading');load.classList.add('visible');const task=typeof loadEmbeddedData==='function'?loadEmbeddedData():Promise.resolve();Promise.resolve(task).then(renderHome).catch(()=>{$('nfc-home-kpis').textContent='Datenbestand konnte nicht geladen werden.';}).finally(()=>load.classList.remove('visible'));}
- function renderDocs(){if(typeof buildInfosDdMenu==='function')buildInfosDdMenu();const menu=$('ddmenu-infos'),grid=doc.querySelector('.nfc-doc-grid'),q=doc.querySelector('input').value.trim().toLowerCase();grid.replaceChildren();let count=0;if(menu)Array.from(menu.querySelectorAll('.dd-item')).forEach(item=>{const label=item.textContent.trim();if(!label||!label.toLowerCase().includes(q))return;const b=document.createElement('button');b.type='button';b.className='nfc-doc-link';b.innerHTML=pageIcon+'<span></span>';b.lastChild.textContent=label;b.onclick=()=>item.click();grid.append(b);count++;});doc.querySelector('[role=status]').textContent=count?count+' Einträge':'Keine passenden Dokumente.';}
- doc.querySelector('input').addEventListener('input',renderDocs);
- const original=window.showArea;window.showArea=function(area){const result=original.apply(this,arguments);home.style.display=area==='nfc-home'?'block':'none';doc.style.display=area==='nfc-documents'?'block':'none';hb.classList.toggle('active',area==='nfc-home');db.classList.toggle('active',area==='nfc-documents');if(area==='nfc-home')openHome();if(area==='nfc-documents')renderDocs();return result;};
+
 })();
 </script>"""
     before, sep, after = source.rpartition('</body>')
@@ -42624,7 +42629,7 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')closeBuildI
       #panel-tel .tel-pdf:hover{{background:#eef5fc;border-color:#bcd4ec;transform:translateY(-1px);box-shadow:0 8px 16px rgba(21,90,150,.10);}}
       #panel-tel .tel-group{{margin-bottom:16px;background:linear-gradient(180deg,#ffffff 0%,#fbfdff 100%);border:1px solid #d9e4ef;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(15,31,51,.05);}}
       #panel-tel .tel-group-h{{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e4edf5;}}
-      #panel-tel .tel-group-h::before{{content:'°E';display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:#edf5fd;color:var(--tacc);font-size:13px;font-weight:900;flex-shrink:0;}}
+      #panel-tel .tel-group-h::before{{content:'☎';display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:#edf5fd;color:var(--tacc);font-size:13px;font-weight:900;flex-shrink:0;}}
       #panel-tel .tel-group-n{{font-size:12px;font-weight:950;text-transform:uppercase;letter-spacing:.7px;color:var(--tacc);}}
       #panel-tel .tel-group-c{{margin-left:auto;font-size:11px;font-weight:900;color:#516678;background:#f7fafc;border:1px solid #dbe7f3;border-radius:999px;padding:4px 10px;font-variant-numeric:tabular-nums;}}
       #panel-tel .tel-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;}}
@@ -46412,11 +46417,11 @@ function ddSelectFaMode(mode) {{
 
     var html = "";
 
-    html += "<div style='background:#fff;border:1.5px solid #e2e8f0;border-radius:5px;padding:14px 18px;margin-bottom:12px;'>"
+    html += "<div class='nfc-fa-detail-head' style='background:#fff;border:1.5px solid #e2e8f0;border-radius:5px;padding:14px 18px;margin-bottom:12px;'>"
           + "<div style='display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;'>"
           + "<div>"
-          + "<div style='font-size:20px;font-weight:900;color:#0b1220;'>" + faEsc(name) + "</div>"
-          + "<div style='font-size:11.5px;color:#64748b;font-weight:700;margin-top:3px;'>Schichten / Tachograph · Netto-Arbeitszeit aus Arbeitszeitprofil · Urlaub +8:00 je Tag</div>"
+          + "<div class='nfc-fa-detail-title' style='font-size:20px;font-weight:900;color:#0b1220;'>" + faEsc(name) + "</div>"
+          + "<div class='nfc-fa-detail-sub' style='font-size:11.5px;color:#64748b;font-weight:700;margin-top:3px;'>Schichten / Tachograph · Netto-Arbeitszeit aus Arbeitszeitprofil · Urlaub +8:00 je Tag</div>"
           + "</div>"
           + "<div style='display:flex;align-items:center;gap:8px;flex-wrap:wrap;'>"
           + "<label style='font-size:10.5px;color:#64748b;font-weight:800;text-transform:uppercase;letter-spacing:.5px;'>Monat</label>"
@@ -47432,10 +47437,10 @@ function ddSelectFaMode(mode) {{
     var sumNetto = rows.reduce(function(s, r) {{ return s + (r.nettoMin || 0); }}, 0);
     var yearLabel = faYearFilter === "all" ? "Alle Jahre" : faYearFilter;
     var html = "";
-    html += "<div style='background:#fff;border:1.5px solid #cbd5e1;border-radius:5px;padding:14px 18px;margin-bottom:12px;'>";
+    html += "<div class='nfc-fa-detail-head' style='background:#fff;border:1.5px solid #cbd5e1;border-radius:5px;padding:14px 18px;margin-bottom:12px;'>";
     html += "<div style='display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;'>";
-    html += "<div><div style='font-size:20px;font-weight:950;color:#334155;'>10H Touren" + (selectedDriver ? " · " + faEsc(selectedDriver) : "") + "</div>";
-    html += "<div style='font-size:11.5px;color:#64748b;font-weight:700;margin-top:3px;'>Alle Schichten mit mehr als 10:00 Netto-Arbeitszeit. Schichten ohne passende Tour werden mit „nicht gefunden“ angezeigt. Zuordnung nach Fahrer, Anfangsdatum, LKW und Startzeit.</div></div>";
+    html += "<div><div class='nfc-fa-detail-title' style='font-size:20px;font-weight:950;color:#334155;'>10H Touren" + (selectedDriver ? " · " + faEsc(selectedDriver) : "") + "</div>";
+    html += "<div class='nfc-fa-detail-sub' style='font-size:11.5px;color:#64748b;font-weight:700;margin-top:3px;'>Alle Schichten mit mehr als 10:00 Netto-Arbeitszeit. Schichten ohne passende Tour werden mit „nicht gefunden“ angezeigt. Zuordnung nach Fahrer, Anfangsdatum, LKW und Startzeit.</div></div>";
     html += "<div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center;'>";
     var driverOptions = Object.keys(allRows.reduce(function(o, r) {{ if (r.fahrer) o[r.fahrer] = true; return o; }}, {{}})).sort(function(a,b) {{ return a.localeCompare(b, "de"); }}).map(function(n) {{
       return "<option value='" + faEsc(n) + "'" + (n === selectedDriver ? " selected" : "") + ">" + faEsc(n) + "</option>";
@@ -47443,7 +47448,7 @@ function ddSelectFaMode(mode) {{
     html += "<button type='button' onclick='faExport10hPdf()' style='border:2px solid #cbd5e1;background:#cbd5e1;color:#111827;border-radius:5px;padding:5px 12px;font-size:12px;font-weight:950;cursor:pointer;font-family:inherit;'>PDF Tour-Häufigkeit</button>";
     html += "<select id='fa10hDriverPdfSel' onchange='window.FA_10H_SELECTED_DRIVER=this.value; faShow10hTours(this.value);' style='border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:5px;padding:5px 8px;font-size:12px;font-weight:800;font-family:inherit;max-width:260px;'><option value=''>Alle Fahrer anzeigen</option>" + driverOptions + "</select>";
     html += "<button type='button' onclick='faExport10hDriverPdf()' style='border:2px solid #cbd5e1;background:#cbd5e1;color:#111827;border-radius:5px;padding:5px 12px;font-size:12px;font-weight:950;cursor:pointer;font-family:inherit;'>PDF Fahrer</button>";
-    html += "<span style='background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:5px;padding:5px 12px;font-size:12px;font-weight:900;'>" + rows.length + " Treffer</span>";
+    html += "<span class='nfc-fa-detail-count' style='background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:5px;padding:5px 12px;font-size:12px;font-weight:900;'>" + rows.length + " Treffer</span>";
     html += "<span style='background:#f8fbff;color:#0f172a;border:1px solid #e2e8f0;border-radius:5px;padding:5px 12px;font-size:12px;font-weight:800;'>Auswahl: " + faEsc(yearLabel) + "</span>";
     html += "<span style='background:#f8fbff;color:#0f172a;border:1px solid #e2e8f0;border-radius:5px;padding:5px 12px;font-size:12px;font-weight:800;'>Σ Netto " + _fmtMin(sumNetto) + "</span>";
     html += "</div></div></div>";
