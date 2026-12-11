@@ -65,13 +65,13 @@ class _LazyPandas:
 pd = _LazyPandas()
 _boot_log("03 Standardimporte bereit; pandas wird verzögert geladen")
 
-st.set_page_config(page_title="NFC Generator v50", layout="wide")
+st.set_page_config(page_title="NFC Generator v60", layout="wide")
 _boot_log("04 Seitenkonfiguration gesetzt")
 
-APP_CACHE_VERSION = "hupa-dashboard-2026-12-07-v63-stammdatensuche"
+APP_CACHE_VERSION = "hupa-dashboard-2026-12-07-v63-stammdatensuche-design60"
 EXTRA_CACHE_VERSION = "extra-parser-2026-11-29-hupa-malchow-eg-v9"
 TIMEREC_PARSER_VERSION = "timerec-parser-2026-09-20-v3-netto-saturday-contenthash"
-APP_DISPLAY_VERSION = "59"
+APP_DISPLAY_VERSION = "60"
 APP_DISPLAY_NAME = "NFC Generator"
 
 
@@ -38171,6 +38171,234 @@ def _safe_json_object(value: str) -> str:
     return json.dumps(obj, ensure_ascii=False)
 
 
+
+# =============================================================================
+# NFC DESIGN 60 — gemeinsame, rein visuelle Oberfläche
+# Keine Änderungen an Importen, Datenmodellen, Berechnungen oder Druckvorlagen.
+# Die vorhandenen DOM-IDs, Events, Dropdowns und iframe-Kommunikation bleiben.
+# =============================================================================
+def _nfc_redesign_search_html(source: str) -> str:
+    if not source or 'id="nfc-search-design-60"' in source:
+        return source
+    css = r"""<style id="nfc-search-design-60">
+@media screen {
+:root {--grid:#d8e2ed;--row-sep:#d8e2ed;--muted:#52647b;--chip-tour-bg:#e9f2fc;--chip-tour-bd:#b9d3ef;--chip-tour-tx:#164c82;--radius-pill:7px;}
+html,body{background:#edf3f9!important;color:#142d4b;font-family:'Segoe UI',Arial,sans-serif!important;}
+.page{padding-top:0!important;}
+.container{margin-top:0!important;max-width:none!important;}
+.nfc-search-surface{background:#fff!important;border:1px solid #cbd9e8!important;border-radius:12px!important;box-shadow:0 3px 12px rgba(13,49,89,.07)!important;}
+#smartSearch,#keySearch{font-family:inherit!important;font-size:14px!important;background:#f8fbff!important;color:#12304f!important;border:1px solid #b7c8dc!important;border-radius:8px!important;min-height:39px;box-shadow:none!important;}
+#smartSearch:focus,#keySearch:focus{outline:2px solid #1770bf!important;outline-offset:1px;}
+.nfc-primary-search{background:#ffcf00!important;color:#102846!important;border:1px solid #e6b900!important;border-radius:8px!important;font-weight:800!important;box-shadow:none!important;}
+.nfc-primary-search:hover{background:#ffe04b!important;}
+.table-section{background:transparent!important;}
+.nfc-search-surface label,.nfc-search-surface input,.nfc-search-surface button,.table-section table,.tour-summary table{font-family:'Segoe UI',Arial,sans-serif!important;}
+.table-section table,.tour-summary{border:1px solid #cbd9e8!important;border-radius:10px;box-shadow:none!important;}
+.table-section thead th,.tour-summary thead th{background:#dce7f3!important;color:#173b61!important;font-weight:800!important;border-color:#ccd9e7!important;}
+.table-section tbody td{border-color:#dbe5ef!important;background-color:#fff;} 
+.table-section tbody tr:nth-child(even) td{background-color:#f6f9fc;}
+.table-section tbody tr:hover td{background:#ebf4ff;}
+.tour-summary-head{background:#e8f0fa!important;color:#14375b!important;}
+.tour-btn{border-radius:7px!important;}
+.summary-toggle-btn{background:#ffcf00!important;color:#102846!important;border-color:#e4b800!important;box-shadow:none!important;}
+button:focus-visible,a:focus-visible{outline:2px solid #176abc!important;outline-offset:2px;}
+}
+</style>"""
+    js = r"""<script id="nfc-search-init-60">
+(function(){
+ function init(){
+   const a=document.getElementById('smartSearch'),b=document.getElementById('keySearch');
+   if(!a)return;
+   let card=null,fallback=null;
+   for(let el=a.parentElement;el&&el!==document.body;el=el.parentElement){
+     if(b&&!el.contains(b))continue;
+     const r=el.getBoundingClientRect(),c=getComputedStyle(el);
+     if(r.width<100||r.height<20||r.height>300)continue;
+     if(!fallback)fallback=el;
+     if(parseFloat(c.borderTopWidth)>0&&c.borderTopStyle!=='none'){card=el;break;}
+   }
+   card=card||fallback;
+   if(card){card.classList.add('nfc-search-surface');card.querySelectorAll('button,input[type=button],input[type=submit]').forEach(btn=>{const t=(btn.textContent||btn.value||'').trim();if(/suchen|^suche$/i.test(t))btn.classList.add('nfc-primary-search');});}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>"""
+    if '</head>' in source:
+        source = source.replace('</head>', css + '\n</head>', 1)
+    else:
+        source = css + source
+    before, sep, after = source.rpartition('</body>')
+    return before + js + sep + after if sep else source + js
+
+
+def _nfc_redesign_dashboard(source: str) -> str:
+    """Finale HTML-Hülle: bestehende Navigation umgruppieren, nicht ersetzen."""
+    css = r"""<style id="nfc-dashboard-design-60">
+@media screen {
+:root{--nfc-navy:#082c54;--nfc-deep:#062343;--nfc-blue:#1466b3;--nfc-yellow:#ffcf00;--nfc-text:#142d4b;--nfc-muted:#526780;--nfc-line:#d1deec;--nfc-bg:#edf3f9;--nfc-nav-width:244px;}
+html,body{height:100%;margin:0;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif;}
+body.nfc-redesign{display:flex;flex-direction:row;background:var(--nfc-bg)!important;color:var(--nfc-text);}
+.nfc-redesign .topnav{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex:0 0 var(--nfc-nav-width);width:var(--nfc-nav-width);height:100%;padding:0 12px 12px;gap:0;overflow:visible;background:linear-gradient(155deg,#0b3765 0%,#082b52 45%,#061f3b 100%);border:0;box-shadow:3px 0 15px #082c5420;z-index:100;}
+.nfc-redesign .topnav-logo-wrap{width:100%;height:auto;min-height:76px;padding:13px 5px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0;border-bottom:1px solid #ffffff25;}
+.nfc-redesign .topnav-logo{display:block;width:auto;max-width:84px;max-height:42px;padding:5px;background:white;border-radius:5px;object-fit:contain;}
+.nfc-brand-mark{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:58px;height:40px;border-bottom:3px solid #ffcf00;color:white;font-size:23px;font-weight:900;font-style:italic;letter-spacing:-1px;}
+.nfc-brand-text{font-size:13px;line-height:1.25;color:#fff;font-weight:800;min-width:0;}
+.nfc-brand-text small{display:block;color:#b9d1e8;font-size:11px;font-weight:500;margin-top:3px;}
+.nfc-redesign .nav-logo-side[aria-hidden]{display:none;}
+.nfc-redesign .nav-rows{display:block;flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:12px 0 8px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#42658a transparent;}
+.nfc-redesign .nav-rows .nav-dd{width:100%;position:relative;}
+.nfc-redesign .nav-rows .nav-btn,.nfc-redesign .nav-rows .nav-dd-btn{display:flex;align-items:center;justify-content:flex-start;text-align:left;width:100%;gap:9px;padding:8px 9px;min-height:34px;margin:2px 0;border:1px solid transparent;border-radius:7px;box-shadow:none;background:transparent;color:#e5eff9;font-size:12px;line-height:1.25;font-weight:600;white-space:normal;transition:background .12s;}
+.nfc-redesign .nav-rows .nav-btn:hover,.nfc-redesign .nav-rows .nav-dd-btn:hover{background:#ffffff16;border-color:#ffffff20;color:#fff;}
+.nfc-redesign .nav-rows .nav-btn.active,.nfc-redesign .nav-rows .nav-dd-btn.active,.nfc-redesign #btn-suche.active{background:#1769b5;color:white;border:1px solid #3184cf;box-shadow:0 2px 6px #001c3d55;}
+.nfc-nav-icon{width:17px;height:17px;flex:0 0 17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.nfc-nav-label{flex:1;min-width:0;}
+.nfc-redesign .dd-arrow{display:inline!important;margin-left:auto;font-size:9px;color:#c5d9ec;}
+.nfc-redesign #inst-label-suche.inst-label{display:none!important;}
+.nfc-redesign .dd-menu{border:1px solid #b9ccdf;border-radius:9px;min-width:200px;max-width:min(360px,calc(100vw - 20px));max-height:70vh;overflow:auto;box-shadow:0 12px 35px #0a27443b;background:white;z-index:100001;}
+.nfc-redesign .dd-item{padding:10px 14px;white-space:normal;color:#14365b;font-size:13px;}
+.nfc-redesign .dd-item.active{background:#1769b5;color:white;}
+.nfc-nav-group{border:0;margin:13px 0 0;padding:0;}
+.nfc-nav-group summary{list-style:none;display:flex;align-items:center;gap:5px;cursor:pointer;color:#aec9e3;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:5px 7px 6px;}
+.nfc-nav-group summary::-webkit-details-marker{display:none;}
+.nfc-nav-group summary::after{content:'';height:1px;background:#ffffff28;flex:1;margin-left:4px;}
+.nfc-nav-group summary::before{content:'›';font-size:14px;line-height:1;transition:transform .12s;}
+.nfc-nav-group[open] summary::before{transform:rotate(90deg);}
+.nfc-nav-footer{border-top:1px solid #ffffff24;padding:12px 7px 2px;color:#b6cde3;font-size:10px;line-height:1.5;flex-shrink:0;}
+.nfc-workspace{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column;height:100%;overflow:hidden;background:var(--nfc-bg);}
+.nfc-toolbar{min-height:55px;display:flex;align-items:center;gap:13px;padding:8px 22px;background:#fff;border-bottom:1px solid var(--nfc-line);flex-shrink:0;}
+.nfc-tool-btn{border:1px solid #cfdeed;background:#f6f9fc;color:#14365b;border-radius:7px;padding:8px 10px;font:600 12px 'Segoe UI',Arial,sans-serif;cursor:pointer;white-space:nowrap;}
+.nfc-tool-btn:hover{background:#e6f0fa;border-color:#9bbbdc;}
+.nfc-menu-toggle{font-size:19px;line-height:1;padding:7px 11px;background:transparent;border-color:transparent;}
+.nfc-app-title{font-size:14px;color:#12375e;font-weight:750;flex:1;min-width:0;}
+.nfc-date{color:#53677e;font-size:12px;font-weight:600;white-space:nowrap;}
+.nfc-week-select{max-width:190px;height:33px;padding:5px 9px;background:#f6f9fc;border:1px solid #c4d4e5;border-radius:7px;color:#12375e;font:600 12px 'Segoe UI',Arial,sans-serif;}
+.nfc-hero{position:relative;flex-shrink:0;padding:20px 24px 23px;min-height:105px;background:linear-gradient(124deg,#edf4fc 0%,#dceafa 70%,#bbd7f0 70%,#d4e5f6 100%);border-bottom:1px solid #d5e2ef;}
+.nfc-hero h1{font-size:30px;letter-spacing:-.7px;line-height:1.15;font-weight:800;color:#0c315b;margin:0 0 5px;}
+.nfc-hero p{font-size:13px;color:#385675;line-height:1.4;margin:0;}
+.nfc-hero-version{position:absolute;right:24px;top:18px;border:1px solid #c8d8e9;background:#ffffffa8;padding:5px 10px;border-radius:20px;font-size:11px;color:#294968;font-weight:600;}
+.nfc-redesign .frame-wrap{height:auto;flex:1;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;}
+.nfc-redesign .frame-wrap>iframe{min-height:0;}
+.nfc-redesign .frame-wrap>[id^="panel-"]{min-width:0;min-height:0;}
+.nfc-redesign .frame-wrap>[id^="panel-"]:not([id="panel-tz"]):not([id="panel-rvv"]){background:var(--nfc-bg)!important;}
+.nfc-redesign .frame-wrap h1,.nfc-redesign .frame-wrap h2{font-family:'Segoe UI',Arial,sans-serif;letter-spacing:-.35px;}
+.nfc-redesign .frame-wrap input:not([type=checkbox]):not([type=radio]):not([type=range]),.nfc-redesign .frame-wrap select{border-radius:7px;}
+.nfc-redesign .frame-wrap button{font-family:'Segoe UI',Arial,sans-serif;}
+.nfc-redesign #nfc-news{width:calc(100% - 40px);max-width:none;flex-shrink:0;margin:10px 20px 4px;background:#f4f8fc;border:1px solid #cbd9e8;border-radius:9px;box-shadow:none;}
+.nfc-redesign #nfc-news summary{background:#e7f0fa;min-height:36px;padding:5px 10px 5px 13px;color:#16395f;display:flex;align-items:center;gap:8px;list-style:none;font-size:13px;font-weight:700;cursor:pointer;}
+.nfc-redesign #nfc-news summary::-webkit-details-marker{display:none;}
+.nfc-redesign #nfc-news summary::after{content:"⌄";margin-left:auto;border:0;background:transparent;box-shadow:none;}
+.nfc-redesign #nfc-news[open] summary::after{content:"⌃";}
+.nfc-redesign #nfc-news-list{background:#f4f8fc;}
+.nfc-redesign .nfc-workspace:not([data-area=suche]) #nfc-news{display:none!important;}
+.nfc-redesign .nfc-workspace:not([data-area=suche]) .nfc-hero{display:none;}
+.nfc-redesign button:focus-visible,.nfc-redesign summary:focus-visible,.nfc-redesign select:focus-visible{outline:2px solid #ffcf00;outline-offset:2px;}
+.nfc-redesign.nfc-nav-collapsed{--nfc-nav-width:64px;}
+.nfc-nav-collapsed .topnav{padding:0 7px 8px;}
+.nfc-nav-collapsed .topnav-logo-wrap{padding:10px 0;justify-content:center;min-height:56px;}
+.nfc-nav-collapsed .topnav-logo{max-width:48px;max-height:35px;}
+.nfc-nav-collapsed .nfc-brand-mark{width:45px;font-size:20px;}
+.nfc-nav-collapsed .nfc-brand-text,.nfc-nav-collapsed .nfc-nav-label,.nfc-nav-collapsed .dd-arrow,.nfc-nav-collapsed .nfc-nav-footer{display:none!important;}
+.nfc-nav-collapsed .nav-rows .nav-btn,.nfc-nav-collapsed .nav-rows .nav-dd-btn{justify-content:center;padding:8px 4px;min-height:36px;}
+.nfc-nav-collapsed .nfc-nav-group{margin:8px 0 0;border-top:1px solid #ffffff25;padding-top:5px;}
+.nfc-nav-collapsed .nfc-nav-group summary{display:none;}
+.nfc-nav-collapsed .nfc-nav-icon{width:19px;height:19px;flex-basis:19px;}
+@media(max-width:1050px){:root{--nfc-nav-width:218px}.nfc-toolbar{padding:7px 12px;gap:7px;}.nfc-date{display:none}.nfc-hero{padding:16px 18px;min-height:90px;}.nfc-hero h1{font-size:27px}.nfc-hero-version{right:12px;top:12px;}}
+@media(max-width:720px){.nfc-toolbar{flex-wrap:wrap;}.nfc-app-title{font-size:12px;}.nfc-hero-version{display:none;}.nfc-week-select{max-width:135px}.nfc-hero h1{font-size:24px;}.nfc-redesign:not(.nfc-nav-collapsed) .topnav{position:absolute;left:0;top:0;bottom:0;box-shadow:12px 0 35px #082c5440;}.nfc-redesign:not(.nfc-nav-collapsed) .nfc-workspace{margin-left:64px;}}
+@media(max-height:700px){.nfc-nav-group{margin-top:7px;}.nfc-redesign .nav-rows .nav-btn,.nfc-redesign .nav-rows .nav-dd-btn{min-height:30px;padding-top:6px;padding-bottom:6px;}.nfc-hero{min-height:78px;padding-top:12px;padding-bottom:12px;}}
+}
+@media print{.nfc-toolbar,.nfc-hero,.nfc-nav-footer{display:none!important;}}
+</style>"""
+    js = r"""<script id="nfc-dashboard-init-60">
+(function(){
+ const nav=document.querySelector('.topnav'),rows=nav&&nav.querySelector('.nav-rows'),frame=document.querySelector('.frame-wrap');
+ if(!nav||!rows||!frame||document.querySelector('.nfc-workspace'))return;
+ const groups=[['Disposition & Planung',['tz','gk','hupa','wa','sam','rvv']],['Fahrer & Abrechnung',['fa','zulage','spesen']],['Fuhrpark & Betrieb',['vz','verstoss','sped']],['Organisation',['tel','module','azubi','calendar','infos']]];
+ const labels={suche:'Suche',tz:'Tourzuordnung',gk:'Großkunden',hupa:'HuPa',wa:'Wochenauslastung',sam:'Sa + So Einsätze',rvv:'RVV',fa:'Fahrerauswertung',zulage:'Zulagen',spesen:'Spesen',vz:'Waschen & Tanken',verstoss:'Verstoßauswertung',sped:'Spediteure',tel:'Telefonliste',module:'Module',azubi:'Azubis BKF',calendar:'Kalender',infos:'Infos & Aushänge'};
+ const paths={suche:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',tz:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v16M15 4v16"/>',gk:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8V5h10v3M7 13h2m6 0h2"/>',hupa:'<path d="m3 7 9-4 9 4-9 4-9-4Zm0 5 9 4 9-4M3 17l9 4 9-4"/>',wa:'<path d="M4 20V4m0 16h17M8 16v-4m5 4V8m5 8V5"/>',sam:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h3m4 0h3m-10 4h3"/>',fa:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>',zulage:'<circle cx="12" cy="12" r="9"/><path d="M15 8a4 4 0 1 0 0 8M7 11h7m-7 3h7"/>',spesen:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8m-8 5h8m-8 5h5"/>',vz:'<path d="M12 3C9 8 5 11 5 15a7 7 0 0 0 14 0c0-4-4-7-7-12Z"/><path d="M8 15a4 4 0 0 0 4 4"/>',verstoss:'<path d="m12 3 10 18H2L12 3Z M12 9v5m0 3v1"/>',sped:'<path d="M3 5h12v12H3zM15 10h4l3 4v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',tel:'<path d="m5 3 4 4-2 3a15 15 0 0 0 7 7l3-2 4 4-2 3C10 22 2 14 2 5l3-2Z"/>',module:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',azubi:'<path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v6c4 3 8 3 12 0v-6m4-2v7"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',infos:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>',rvv:'<path d="M3 7h18v13H3zM3 7l3-4h12l3 4M9 7v5h6V7"/>'};
+ const items=new Map();
+ Array.from(rows.querySelectorAll('button[id^="btn-"]')).forEach(btn=>{
+   const key=btn.id.slice(4),node=btn.closest('.nav-dd')||btn;
+   items.set(key,node);
+   if(!labels[key])return;
+   Array.from(btn.childNodes).filter(n=>n.nodeType===3).forEach(n=>n.remove());
+   const label=document.createElement('span');label.className='nfc-nav-label';label.textContent=labels[key];
+   btn.insertAdjacentHTML('afterbegin','<svg class="nfc-nav-icon" viewBox="0 0 24 24" aria-hidden="true">'+(paths[key]||paths.infos)+'</svg>');
+   btn.insertBefore(label,btn.firstChild.nextSibling);
+   btn.setAttribute('aria-label',labels[key]);btn.title=labels[key];
+ });
+ const frag=document.createDocumentFragment();
+ if(items.has('suche')){frag.append(items.get('suche'));items.delete('suche');}
+ groups.forEach(([title,keys])=>{const d=document.createElement('details');d.className='nfc-nav-group';d.open=true;const sum=document.createElement('summary');sum.textContent=title;d.append(sum);keys.forEach(k=>{if(items.has(k)){d.append(items.get(k));items.delete(k);}});if(d.children.length>1)frag.append(d);});
+ items.forEach(el=>frag.append(el));
+ rows.replaceChildren(frag);
+ const brand=nav.querySelector('.topnav-logo-wrap');
+ if(brand){const title=document.createElement('div');title.className='nfc-brand-text';title.innerHTML='Nordfrische Center<small>Fuhrpark &amp; Disposition</small>';brand.append(title);const logo=brand.querySelector('img');function fallback(){if(logo)logo.style.display='none';if(!brand.querySelector('.nfc-brand-mark')){const mark=document.createElement('span');mark.className='nfc-brand-mark';mark.textContent='NFC';brand.prepend(mark);}}if(!logo||!logo.getAttribute('src')||(logo.complete&&!logo.naturalWidth))fallback();else logo.addEventListener('error',fallback,{once:true});}
+ const foot=document.createElement('div');foot.className='nfc-nav-footer';foot.textContent='NFC · Fuhrpark & Disposition';nav.append(foot);
+ const main=document.createElement('main');main.className='nfc-workspace';main.dataset.area='suche';
+ main.innerHTML='<header class="nfc-toolbar"><button type="button" class="nfc-tool-btn nfc-menu-toggle" aria-label="Seitenmenü ein- oder ausklappen" aria-expanded="true">☰</button><div class="nfc-app-title">NFC Fuhrpark &amp; Disposition</div><span class="nfc-date" id="nfc-date-60"></span><select class="nfc-week-select" aria-label="Datenwoche" title="Datenwoche für die Kundensuche"></select><button type="button" class="nfc-tool-btn nfc-build-info">Datenstand</button></header><section class="nfc-hero"><h1>Kundensuche</h1><p>Kunden, Touren und Lieferinformationen schnell finden und weiterverarbeiten.</p><span class="nfc-hero-version"></span></section>';
+ nav.insertAdjacentElement('afterend',main);
+ const news=document.getElementById('nfc-news');if(news)main.append(news);
+ main.append(frame);document.body.classList.add('nfc-redesign');
+ const date=document.getElementById('nfc-date-60');
+ function clock(){const now=new Date(),u=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));u.setUTCDate(u.getUTCDate()+4-(u.getUTCDay()||7));const start=new Date(Date.UTC(u.getUTCFullYear(),0,1));const kw=Math.ceil((((u-start)/86400000)+1)/7);date.textContent='KW '+String(kw).padStart(2,'0')+' · '+now.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});}
+ clock();setInterval(clock,60000);
+ const meta=typeof APP_GENERATION_META!=='undefined'?APP_GENERATION_META:{};
+ main.querySelector('.nfc-hero-version').textContent='NFC Generator v'+(meta.version||'60');
+ main.querySelector('.nfc-build-info').addEventListener('click',()=>{if(typeof openBuildInfo==='function')openBuildInfo();});
+ const select=main.querySelector('.nfc-week-select');
+ if(typeof INSTANCES!=='undefined'){INSTANCES.forEach((inst,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=String(inst.name||('Woche '+(i+1))).replace(/&quot;/g,'"').replace(/&#39;/g,"'");select.append(option);});}
+ select.disabled=select.options.length<2;
+ select.addEventListener('change',()=>{if(typeof ddSelect==='function')ddSelect('suche',Number(select.value));});
+ const toggle=main.querySelector('.nfc-menu-toggle');
+ let savedGroups=null;
+ function collapsed(value){
+   const previous=document.body.classList.contains('nfc-nav-collapsed');
+   if(value&&!previous){savedGroups=Array.from(rows.querySelectorAll('details')).map(d=>d.open);rows.querySelectorAll('details').forEach(d=>d.open=true);}
+   if(!value&&previous&&savedGroups){rows.querySelectorAll('details').forEach((d,i)=>d.open=savedGroups[i]!==false);}
+   document.body.classList.toggle('nfc-nav-collapsed',value);toggle.setAttribute('aria-expanded',String(!value));nav.querySelectorAll('.nav-dd').forEach(d=>d.classList.remove('open'));window.dispatchEvent(new Event('resize'));
+ }
+ toggle.addEventListener('click',()=>collapsed(!document.body.classList.contains('nfc-nav-collapsed')));
+ if(window.innerWidth<=720)collapsed(true);
+ // Originale Dropdown-Funktion weiter ausführen; nur Position rechts vom Menü anpassen.
+ if(typeof ddToggle==='function'){
+   const original=ddToggle;
+   window.ddToggle=function(area,event){original(area,event);const dd=document.getElementById('dd-'+area),menu=document.getElementById('ddmenu-'+area),btn=document.getElementById('btn-'+area);if(!dd||!menu||!btn||!dd.classList.contains('open'))return;
+     const r=btn.getBoundingClientRect(),nr=nav.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(nr.right+6,window.innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(8,Math.min(r.top,window.innerHeight-menu.offsetHeight-8))+'px';
+   };
+ }
+ // Fest positionierte Menüs nicht im scrollbaren Menü abschneiden; bei Scrollen schließen.
+ rows.addEventListener('scroll',()=>nav.querySelectorAll('.nav-dd.open').forEach(d=>d.classList.remove('open')),{passive:true});
+ window.addEventListener('resize',()=>nav.querySelectorAll('.nav-dd.open').forEach(d=>d.classList.remove('open')));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')nav.querySelectorAll('.nav-dd.open').forEach(d=>d.classList.remove('open'));});
+ function sync(){const area=typeof currentArea==='undefined'?'suche':currentArea;main.dataset.area=area;if(typeof currentInst!=='undefined'&&select.options.length)select.value=String(currentInst);const active=nav.querySelector('.nav-btn.active,.nav-dd-btn.active');if(active){const group=active.closest('.nfc-nav-group');if(group)group.open=true;}}
+ if(typeof showArea==='function'){const original=showArea;window.showArea=function(area){const result=original.apply(this,arguments);sync();if(window.innerWidth<=720)collapsed(true);return result;};}
+ if(typeof loadInst==='function'){const original=loadInst;window.loadInst=async function(){const result=await original.apply(this,arguments);sync();return result;};}
+ sync();
+})();
+</script>"""
+    before, sep, after = source.rpartition('</body>')
+    return before + css + js + sep + after if sep else source + css + js
+
+
+def _nfc_generator_design():
+    """Dezentes gemeinsames Design auch für den Streamlit-Generator."""
+    st.markdown(r"""<style>
+[data-testid="stAppViewContainer"]{background:#edf3f9;color:#142d4b;}
+[data-testid="stHeader"]{background:#edf3f9e8;}
+[data-testid="stMainBlockContainer"]{max-width:1450px;padding-top:2rem;}
+.nfc-generator-brand{padding:22px 26px;background:linear-gradient(120deg,#082c54,#135e9f);border-radius:12px;color:#fff;border-left:5px solid #ffcf00;margin-bottom:16px;}
+.nfc-generator-brand strong{display:block;font-size:25px;line-height:1.2;letter-spacing:-.3px;}
+.nfc-generator-brand span{display:block;font-size:13px;color:#d4e8fa;margin-top:5px;}
+[data-testid="stTabs"] [role="tablist"]{gap:7px;background:#fff;border:1px solid #d1deec;border-radius:9px;padding:4px;}
+[data-testid="stTabs"] [role="tab"]{padding:8px 14px;color:#173b61;font-weight:650;}
+[data-testid="stTabs"] [role="tab"][aria-selected="true"]{background:#e3effb;border-radius:7px;color:#0e4b82;}
+[data-testid="stTabs"] [data-baseweb="tab-highlight"]{background:#1769b5;}
+[data-testid="stFileUploaderDropzone"]{background:#fff;border:1px dashed #b9cce0;border-radius:9px;}
+[data-testid="stExpander"]{background:#fff;border-radius:9px;}
+[data-testid="stBaseButton-primary"],[data-testid="stDownloadButton"] button{background:#ffcf00!important;border-color:#e4b800!important;color:#102846!important;font-weight:700;border-radius:8px;}
+</style><div class="nfc-generator-brand"><strong>NFC Generator · v60</strong><span>Nordfrische Center · Fuhrpark &amp; Disposition</span></div>""",unsafe_allow_html=True)
+
+
 def _build_instances_js(instances: list) -> str:
     normal_versp_start_json = "{}"
     if instances and isinstance(instances[0], dict):
@@ -38179,7 +38407,7 @@ def _build_instances_js(instances: list) -> str:
     parts = []
     for idx, inst in enumerate(instances):
         search_b64 = base64.b64encode(
-            zlib.compress(inst["suche_html"].encode("utf-8"), 9)
+            zlib.compress(_nfc_redesign_search_html(inst["suche_html"]).encode("utf-8"), 9)
         ).decode("ascii")
         print_b64 = base64.b64encode(
             zlib.compress(inst["druck_html"].encode("utf-8"), 9)
@@ -41040,7 +41268,7 @@ _TZ_TEMPLATE = r"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tourzuordnung</title>
 <style>
-:root{--bg:#eef2f6;--card:#fff;--ink:#132238;--muted:#66758a;--line:#d7dfe8;--navy:#1c395a;
+:root{--bg:#edf3f9;--card:#fff;--ink:#142d4b;--muted:#526780;--line:#d1deec;--navy:#082c54;
 --tour:#1e5fa8;--tour-bg:#e8f0fb;--sonder:#6d3fb0;--sonder-bg:#f1eafb;--zbv:#a86200;--zbv-bg:#fff2dc;
 --hof:#0f7a6e;--hof-bg:#e1f5f1;--urlaub:#23813b;--urlaub-bg:#e4f6e8;--krank:#b42333;--krank-bg:#fde8ea;
 --ausgleich:#4f5f78;--ausgleich-bg:#e8edf4;--schule:#6b7280;--schule-bg:#f0f1f3}
@@ -41122,6 +41350,7 @@ td{padding:4px}
 .card.azubi .card-h{background:linear-gradient(180deg,#5a8a1f,#3f6212)}
 .empty{padding:40px;text-align:center;color:var(--muted)}
 .hidden{display:none!important}
+@media screen{.head{padding:18px 20px;background:linear-gradient(124deg,#edf4fc 0%,#dceafa 70%,#bbd7f0 70%,#d4e5f6 100%);border:1px solid #d5e2ef;border-radius:12px}.head h1{font-size:28px}.tools{border-color:#cbd9e8}.chip.on{background:#1769b5;border-color:#1769b5}.card-h{background:linear-gradient(120deg,#0b3765,#1466b3)}}
 @media(max-width:900px){.card-h .stats{display:none}.tz-t{display:none}}
 @media print{body{background:#fff;font-size:11px}.app{width:100%;padding:0}.bar,.metrics,.idle{display:none!important}
 .card{box-shadow:none;break-inside:avoid;margin-bottom:6px}
@@ -47353,6 +47582,7 @@ def combine_html(instances: list, tel_json: str = "[]", sam_json: str = "[]", fa
         _html = _html.replace('function showArea(s) {', 'function showArea(s) { const cp=document.getElementById("panel-calendar"); if(cp){cp.style.display=s==="calendar"?"block":"none";document.getElementById("btn-calendar").classList.toggle("active",s==="calendar");if(s==="calendar")window.nfcCalendarRender();}', 1)
     if news_rows:
         _html = _html.replace("</nav>", "</nav>" + _nfc_news_html(news_rows), 1)
+    _html = _nfc_redesign_dashboard(_html)
     _generation_ms = max(0, int(round((time.perf_counter() - _combine_started) * 1000)))
     _html_size = len(_html.encode("utf-8"))
     _html = _html.replace(
@@ -50615,7 +50845,7 @@ _boot_log("06 Funktionsdefinitionen geladen; UI-Aufbau beginnt")
 # EMBEDDED_PDF_DOCUMENTS wurde fuer Cloud-Stabilitaet nach nfc_assets ausgelagert.
 # endregion
 
-st.title(APP_DISPLAY_NAME)
+_nfc_generator_design()
 _boot_log("07 Titel gerendert")
 st.caption("Modularer Einzeldatei-Generator mit speicherschonender Dateiprüfung und sicherem Export")
 
