@@ -38254,9 +38254,10 @@ body.nfc-redesign{display:flex;flex-direction:row;background:var(--nfc-bg)!impor
 .nfc-nav-label{flex:1;min-width:0;}
 .nfc-redesign .dd-arrow{display:inline!important;margin-left:auto;font-size:9px;color:#c5d9ec;}
 .nfc-redesign #inst-label-suche.inst-label{display:none!important;}
-.nfc-redesign .dd-menu{border:1px solid #b9ccdf;border-radius:9px;min-width:200px;max-width:min(360px,calc(100vw - 20px));max-height:70vh;overflow:auto;box-shadow:0 12px 35px #0a27443b;background:white;z-index:100001;}
-.nfc-redesign .dd-item{padding:10px 14px;white-space:normal;color:#14365b;font-size:13px;}
-.nfc-redesign .dd-item.active{background:#1769b5;color:white;}
+.nfc-redesign .dd-menu{border:1px solid #2b5d91;border-radius:9px;min-width:200px;max-width:min(360px,calc(100vw - 20px));max-height:70vh;overflow:auto;box-shadow:0 16px 38px #04182c66;background:linear-gradient(180deg,#0e3a69 0%,#0a2f58 52%,#082648 100%);z-index:100001;}
+.nfc-redesign .dd-item{padding:10px 14px;white-space:normal;color:#e9f3fc;font-size:13px;background:transparent;border-bottom:1px solid #ffffff14;}
+.nfc-redesign .dd-item:hover{background:#ffffff14;color:#fff;}
+.nfc-redesign .dd-item.active{background:linear-gradient(180deg,#f2c500 0%,#d6ab00 100%);color:#0b2d52;font-weight:800;}
 .nfc-nav-group{border:0;margin:13px 0 0;padding:0;}
 .nfc-nav-group summary{list-style:none;display:flex;align-items:center;gap:5px;cursor:pointer;color:#aec9e3;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:5px 7px 6px;}
 .nfc-nav-group summary::-webkit-details-marker{display:none;}
@@ -38736,9 +38737,9 @@ def _tank_panels_html() -> str:
     """HTML-Panels für Tankübersicht und die erweiterte Tankauswertung."""
     return r"""
 <style>
-  #ddmenu-vz .dd-group-title{padding:7px 12px 5px;background:#eef3f8;color:#64748b;font-size:9px;font-weight:950;text-transform:uppercase;letter-spacing:.65px;border-bottom:1px solid #dce4ed}
+  #ddmenu-vz .dd-group-title{padding:7px 12px 5px;background:#0f426f;color:#cfe2f5;font-size:9px;font-weight:950;text-transform:uppercase;letter-spacing:.65px;border-bottom:1px solid #2d5d8d}
   #ddmenu-vz .dd-subitem{padding-left:27px;position:relative}
-  #ddmenu-vz .dd-subitem:before{content:'›';position:absolute;left:14px;color:#94a3b8;font-size:15px;line-height:1}
+  #ddmenu-vz .dd-subitem:before{content:'›';position:absolute;left:14px;color:#f2c500;font-size:15px;line-height:1}
   #panel-tank,#panel-tank-graph{--tank:#9a5b00;--tank-dark:#704000;--tank-soft:#fff7e6;--ink:#132033;--muted:#64748b}
   .tank-shell{width:100%;max-width:1728px;margin:0 auto}
   .tank-card{background:#fff;border:1px solid #d8dee7;border-radius:13px;box-shadow:0 3px 12px rgba(15,23,42,.06);overflow:hidden}
@@ -41896,20 +41897,20 @@ html,body{{height:100%;font-family:'Segoe UI',Arial,sans-serif}}
 .dd-menu{{
   display:none;
   position:fixed;
-  background:#f7f9fc;border:1px solid #c5ced8;
+  background:linear-gradient(180deg,#0e3a69 0%,#0a2f58 52%,#082648 100%);border:1px solid #2b5d91;
   border-radius:8px;min-width:170px;
-  box-shadow:0 10px 24px rgba(15,23,42,.12);
+  box-shadow:0 16px 34px rgba(4,24,44,.38);
   z-index:99999;overflow:hidden;
 }}
 .nav-dd.open .dd-menu{{display:block}}
 .dd-item{{
   padding:9px 14px;cursor:pointer;font-size:12px;font-weight:700;
-  color:#334155;transition:background .12s;white-space:nowrap;
-  border-bottom:1px solid #e2e8f0;
+  color:#e9f3fc;transition:background .12s;white-space:nowrap;
+  border-bottom:1px solid rgba(255,255,255,.10);
 }}
 .dd-item:last-child{{border-bottom:none}}
-.dd-item:hover{{background:#eaf3fb}}
-.dd-item.active{{background:linear-gradient(180deg,#2f80b7 0%,#1e6091 100%);color:#fff}}
+.dd-item:hover{{background:rgba(255,255,255,.12);color:#fff}}
+.dd-item.active{{background:linear-gradient(180deg,#f2c500 0%,#d6ab00 100%);color:#0b2d52}}
 .topnav-meta-btn{{
   margin-left:auto;flex-shrink:0;white-space:nowrap;
   padding:5px 8px;border-radius:7px;border:1px solid #b9c5d2;
