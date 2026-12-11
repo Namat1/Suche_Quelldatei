@@ -38380,25 +38380,6 @@ body.nfc-redesign{display:flex;flex-direction:row;background:var(--nfc-bg)!impor
     return before + css + js + sep + after if sep else source + css + js
 
 
-def _nfc_generator_design():
-    """Dezentes gemeinsames Design auch für den Streamlit-Generator."""
-    st.markdown(r"""<style>
-[data-testid="stAppViewContainer"]{background:#edf3f9;color:#142d4b;}
-[data-testid="stHeader"]{background:#edf3f9e8;}
-[data-testid="stMainBlockContainer"]{max-width:1450px;padding-top:2rem;}
-.nfc-generator-brand{padding:22px 26px;background:linear-gradient(120deg,#082c54,#135e9f);border-radius:12px;color:#fff;border-left:5px solid #ffcf00;margin-bottom:16px;}
-.nfc-generator-brand strong{display:block;font-size:25px;line-height:1.2;letter-spacing:-.3px;}
-.nfc-generator-brand span{display:block;font-size:13px;color:#d4e8fa;margin-top:5px;}
-[data-testid="stTabs"] [role="tablist"]{gap:7px;background:#fff;border:1px solid #d1deec;border-radius:9px;padding:4px;}
-[data-testid="stTabs"] [role="tab"]{padding:8px 14px;color:#173b61;font-weight:650;}
-[data-testid="stTabs"] [role="tab"][aria-selected="true"]{background:#e3effb;border-radius:7px;color:#0e4b82;}
-[data-testid="stTabs"] [data-baseweb="tab-highlight"]{background:#1769b5;}
-[data-testid="stFileUploaderDropzone"]{background:#fff;border:1px dashed #b9cce0;border-radius:9px;}
-[data-testid="stExpander"]{background:#fff;border-radius:9px;}
-[data-testid="stBaseButton-primary"],[data-testid="stDownloadButton"] button{background:#ffcf00!important;border-color:#e4b800!important;color:#102846!important;font-weight:700;border-radius:8px;}
-</style><div class="nfc-generator-brand"><strong>NFC Generator · v60</strong><span>Nordfrische Center · Fuhrpark &amp; Disposition</span></div>""",unsafe_allow_html=True)
-
-
 def _build_instances_js(instances: list) -> str:
     normal_versp_start_json = "{}"
     if instances and isinstance(instances[0], dict):
@@ -50845,7 +50826,7 @@ _boot_log("06 Funktionsdefinitionen geladen; UI-Aufbau beginnt")
 # EMBEDDED_PDF_DOCUMENTS wurde fuer Cloud-Stabilitaet nach nfc_assets ausgelagert.
 # endregion
 
-_nfc_generator_design()
+st.title(APP_DISPLAY_NAME)
 _boot_log("07 Titel gerendert")
 st.caption("Modularer Einzeldatei-Generator mit speicherschonender Dateiprüfung und sicherem Export")
 
