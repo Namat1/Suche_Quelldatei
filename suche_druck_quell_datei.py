@@ -42823,44 +42823,93 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')closeBuildI
     </div>
   </div>
 
-  <div id="panel-sam" style="display:none;flex:1;overflow-y:auto;padding:14px;background:#e8ecf1;font-family:Segoe UI,Arial,sans-serif">
-    <div style="width:100%;max-width:none;margin:0">
-      <h2 id="sam-panel-title" style="color:#1b66b3;font-size:18px;font-weight:900;margin:0 0 4px 0">&#128664; Sa + So Einsätze</h2>
-      <div style="display:inline-flex;align-items:flex-start;gap:6px;margin-bottom:9px;background:#fffbeb;border:1px solid #e2e8f0;border-radius:4px;padding:7px 12px;font-size:12px;color:#92400e;line-height:1.45;"><span>&#9888;&#65039;</span><span>Grundlage sind ausschließlich die tatsächlichen Schichten von der Fahrerkarte. Hofdienste sind NICHT berücksichtigt.<br><br>Die Zuordnung erfolgt primär über die MA-Nummer. Gezählt wird der Anfangstag: Samstag immer, Freitag ab 18&nbsp;Uhr als Fr&#8594;Sa und Sonntag bis einschließlich 15&nbsp;Uhr.</span></div>
-
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-        <input id="sam-search" placeholder="Fahrer suchen..." oninput="samFilter(this.value)"
-          style="flex:1;min-width:180px;max-width:280px;padding:7px 14px;border:2px solid #1b66b3;
-                 border-radius:5px;font-size:13px;font-family:inherit;outline:none">
-        <select id="sam-year-sel" onchange="samYearChange(this.value)"
-          style="padding:7px 12px;border:2px solid #1b66b3;border-radius:5px;font-size:12px;font-weight:700;
-                 color:#1b66b3;cursor:pointer;font-family:inherit;outline:none;background:#fff;">
-        </select>
-        <div id="sam-list-sort-buttons" style="display:flex;gap:5px;">
-          <button onclick="samSort('status')" id="sam-sort-status"
-            style="padding:6px 12px;border:2px solid #1b66b3;border-radius:5px;background:#fff;color:#1b66b3;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">
-            Status &#8593;
-          </button>
-          <button onclick="samSort('name')" id="sam-sort-name"
-            style="padding:6px 12px;border:2px solid #1b66b3;border-radius:5px;background:#fff;color:#1b66b3;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">
-            Name
-          </button>
-          <button onclick="samSort('count')" id="sam-sort-count"
-            style="padding:6px 12px;border:2px solid #1b66b3;border-radius:5px;background:#1b66b3;color:#fff;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">
-            Eins&#228;tze &#8595;
-          </button>
+  <div id="panel-sam" style="display:none;flex:1;overflow-y:auto;font-family:Segoe UI,Arial,sans-serif">
+    <style>
+#panel-sam{{--sam-ink:#122c49;--sam-muted:#526b83;--sam-line:#d9e4ef;color:var(--sam-ink);padding:20px!important;background:#f1f5fa!important;min-height:0;box-sizing:border-box;scrollbar-gutter:stable}}
+#panel-sam *{{box-sizing:border-box}}
+#panel-sam .sam-shell{{max-width:1600px;margin:0 auto;width:100%;min-width:0}}
+#panel-sam .sam-header{{background:#fff;border:1px solid var(--sam-line);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #18365208;margin-bottom:16px}}
+#panel-sam .sam-heading{{display:flex;align-items:center;gap:14px;padding:17px 20px;background:#0b315b;color:#fff;border-bottom:3px solid #ffcf00}}
+#panel-sam .sam-heading-icon{{width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff35;border-radius:9px;color:#ffcf00;background:#ffffff0d;flex-shrink:0}}
+#panel-sam svg{{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}}
+#panel-sam .sam-heading-icon svg{{width:25px;height:25px}}
+#panel-sam #sam-panel-title{{color:#fff;font-size:20px;font-weight:750;margin:0;line-height:1.25;letter-spacing:-.3px}}
+#panel-sam .sam-subtitle{{color:#c4d7e9;font-size:12px;margin-top:3px}}
+#panel-sam .sam-toolbar{{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 18px}}
+#panel-sam .sam-searchwrap{{display:flex;align-items:center;gap:9px;border:1px solid #c7d7e6;border-radius:8px;padding:0 12px;height:40px;flex:1;min-width:190px;max-width:380px;color:#607c98;background:#fff}}
+#panel-sam .sam-searchwrap:focus-within{{border-color:#1769b5;box-shadow:0 0 0 3px #1769b51a}}
+#panel-sam #sam-search{{border:0!important;outline:0;width:100%;min-width:0;background:transparent;font:inherit;font-size:13px;color:var(--sam-ink);padding:0!important}}
+#panel-sam .sam-year{{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:650;color:var(--sam-muted)}}
+#panel-sam #sam-year-sel{{height:40px;border:1px solid #c7d7e6;border-radius:8px;padding:0 12px;background:#fff;color:var(--sam-ink);font:600 13px Segoe UI,Arial,sans-serif;cursor:pointer}}
+#panel-sam .sam-segments{{display:flex;align-items:center;gap:3px;padding:3px;background:#edf3f9;border:1px solid #dae5ef;border-radius:9px;flex-wrap:wrap}}
+#panel-sam .sam-segments button{{height:32px;padding:0 12px;border:0;border-radius:6px;color:#1b66b3;background:#fff;font:650 12px Segoe UI,Arial,sans-serif;cursor:pointer;white-space:nowrap}}
+#panel-sam .sam-segments button:hover{{box-shadow:inset 0 0 0 1px #8aaed1}}
+#panel-sam .sam-export{{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#ffcf00;color:#102e50;border:1px solid #e8ba00;border-radius:8px;padding:0 15px;height:40px;font:700 12px Segoe UI,Arial,sans-serif;cursor:pointer}}
+#panel-sam .sam-export:hover{{background:#ffdf49}}
+#panel-sam .sam-chart-tabs{{margin:0 18px 14px;width:fit-content;max-width:calc(100% - 36px)}}
+#panel-sam .sam-rule{{border-top:1px solid #e4ecf4;background:#f8fafc;padding:10px 19px;font-size:12px;color:#526b83;line-height:1.6}}
+#panel-sam .sam-rule summary{{cursor:pointer;font-weight:650;color:#23486c}}
+#panel-sam .sam-rule p{{margin:8px 0 3px}}
+#panel-sam .sam-kpis{{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}}
+#panel-sam .sam-kpi{{position:relative;text-align:left;background:#fff;color:var(--sam-ink);border:1px solid var(--sam-line);border-radius:10px;padding:13px 14px;min-height:100px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;font:inherit;min-width:0;overflow:hidden}}
+#panel-sam button.sam-kpi{{cursor:pointer;transition:border-color .15s,box-shadow .15s}}
+#panel-sam button.sam-kpi:hover{{border-color:var(--sam-status);box-shadow:0 3px 12px #1638590e}}
+#panel-sam .sam-kpi[aria-pressed=true]{{border-color:var(--sam-status);box-shadow:inset 0 3px 0 var(--sam-status)}}
+#panel-sam .sam-kpi-label{{font-size:11px;font-weight:650;color:#526b83;line-height:1.3}}
+#panel-sam .sam-kpi-number{{font-size:27px;font-weight:750;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--sam-status,#12375e);letter-spacing:-.6px}}
+#panel-sam .sam-kpi-foot{{font-size:10px;color:#64788b;line-height:1.3}}
+#panel-sam .sam-kpi-icon{{position:absolute;right:12px;top:11px;color:var(--sam-status);font-size:15px;line-height:1}}
+#panel-sam .sam-list-head{{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 10px;flex-wrap:wrap}}
+#panel-sam .sam-list-head strong{{font-size:16px;color:#173b61;font-weight:750}}
+#panel-sam .sam-list-head span{{font-size:12px;color:var(--sam-muted)}}
+#panel-sam .sam-driver-list{{display:flex;flex-direction:column;gap:8px}}
+#panel-sam .sam-driver{{background:#fff;border:1px solid var(--sam-line);border-left:3px solid var(--sam-status);border-radius:10px;overflow:hidden;box-shadow:0 2px 5px #18365206}}
+#panel-sam .sam-driver:hover{{border-color:#adc4d9;border-left-color:var(--sam-status)}}
+#panel-sam .sam-driver-head{{display:grid;grid-template-columns:42px minmax(140px,1fr) minmax(130px,230px) minmax(75px,105px) 25px;align-items:center;gap:14px;padding:12px 15px;width:100%;border:0;background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--sam-ink)}}
+#panel-sam .sam-driver-head:hover{{background:#f8fbfe}}
+#panel-sam .sam-driver-head:focus-visible,#panel-sam button:focus-visible{{outline:2px solid #1769b5;outline-offset:-3px}}
+#panel-sam .sam-avatar{{width:40px;height:40px;border-radius:9px;background:var(--sam-soft);color:var(--sam-status);display:grid;place-items:center;font-size:13px;font-weight:750}}
+#panel-sam .sam-name{{font-size:14px;font-weight:750;color:#142e4a;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+#panel-sam .sam-status{{font-size:11px;font-weight:650;color:var(--sam-status);display:block;margin-top:4px}}
+#panel-sam .sam-progress{{height:7px;border-radius:8px;background:#e8eef5;position:relative;overflow:hidden}}
+#panel-sam .sam-progress-fill{{display:block;height:100%;background:var(--sam-status);border-radius:8px}}
+#panel-sam .sam-progress-target{{position:absolute;top:0;height:100%;width:2px;background:#243b55}}
+#panel-sam .sam-progress-caption{{display:block;margin-top:6px;color:#60758b;font-size:10px;white-space:nowrap}}
+#panel-sam .sam-driver-count{{text-align:right;font-size:24px;color:var(--sam-status);font-weight:750;line-height:1;font-variant-numeric:tabular-nums}}
+#panel-sam .sam-driver-count small{{font-size:12px;font-weight:600;color:#64788b}}
+#panel-sam .sam-driver-count-label{{display:block;font-size:10px;color:#64788b;font-weight:600;margin-top:4px}}
+#panel-sam .sam-arrow{{color:#607b96;font-size:20px;text-align:right;line-height:1}}
+#panel-sam .sam-dates{{padding:14px 18px 16px;background:#f8fafc;border-top:1px solid #e3ebf3}}
+#panel-sam .sam-history-title{{font-size:12px;font-weight:750;color:#25496d;margin-bottom:10px}}
+#panel-sam .sam-history-wrap{{overflow:auto;border:1px solid #dce6ef;border-radius:8px;background:#fff}}
+#panel-sam .sam-history{{border-collapse:collapse;width:100%;min-width:490px;font-size:12px;text-align:left;font-variant-numeric:tabular-nums}}
+#panel-sam .sam-history th{{background:#eaf1f8;color:#284a6c;font-size:11px;font-weight:700;padding:10px 12px;white-space:nowrap}}
+#panel-sam .sam-history td{{padding:9px 12px;border-top:1px solid #e8eef4;color:#213b55;white-space:nowrap}}
+#panel-sam .sam-history tbody tr:nth-child(even){{background:#f8fafc}}
+#panel-sam .sam-history tbody tr:hover{{background:#eef5fc}}
+#panel-sam .sam-type{{display:inline-block;font-size:11px;font-weight:700;color:var(--sam-type);background:var(--sam-type-bg);padding:4px 8px;border-radius:5px}}
+#panel-sam .sam-empty{{padding:26px;text-align:center;background:#fff;border:1px dashed #cbd9e7;border-radius:10px;font-size:13px;color:#526b83}}
+#panel-sam #sam-content>.sam-chart-card{{border:1px solid var(--sam-line)!important;border-radius:12px!important;box-shadow:0 2px 8px #18365208!important}}
+#panel-sam .sam-chart-card table th{{font-weight:700;line-height:1.45}}
+#panel-sam .sam-chart-card td[onclick]:hover span{{outline:2px solid #163b62;outline-offset:1px}}
+#panel-sam .sam-month-scroll{{overflow-x:auto;padding-bottom:5px}}
+@media(max-width:1250px){{#panel-sam .sam-kpis{{grid-template-columns:repeat(3,minmax(0,1fr))}}}}
+@media(max-width:800px){{#panel-sam{{padding:12px!important}}#panel-sam .sam-kpis{{grid-template-columns:repeat(2,minmax(0,1fr))}}#panel-sam .sam-driver-head{{grid-template-columns:34px minmax(0,1fr) 65px 18px;gap:8px;padding:12px}}#panel-sam .sam-avatar{{width:34px;height:34px}}#panel-sam .sam-driver-progress{{grid-column:2/4;grid-row:2}}#panel-sam .sam-driver-count{{grid-column:3;grid-row:1}}#panel-sam .sam-arrow{{grid-column:4;grid-row:1}}#panel-sam .sam-export{{margin-left:0}}#panel-sam .sam-searchwrap{{max-width:none}}#panel-sam .sam-heading{{padding:14px}}#panel-sam .sam-toolbar{{padding:12px}}#panel-sam .sam-chart-tabs{{margin-left:12px;margin-right:12px}}}}
+@media(prefers-reduced-motion:reduce){{#panel-sam *{{transition:none!important}}}}
+</style>
+    <div class="sam-shell">
+      <div class="sam-header">
+        <div class="sam-heading"><span class="sam-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5 3 3 5-5"/></svg></span><div><h2 id="sam-panel-title">Sa + So Einsätze</h2><div class="sam-subtitle">Fahrerübersicht · Jahresziel und tatsächliche Wochenendeinsätze</div></div></div>
+        <div class="sam-toolbar">
+          <label class="sam-searchwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="sam-search" aria-label="Fahrer suchen" placeholder="Fahrer suchen …" oninput="samFilter(this.value)"></label>
+          <label class="sam-year">Jahr <select id="sam-year-sel" onchange="samYearChange(this.value)"></select></label>
+          <div class="sam-segments" id="sam-list-sort-buttons"><button type="button" onclick="samSort('status')" id="sam-sort-status">Status ↑</button><button type="button" onclick="samSort('name')" id="sam-sort-name">Name</button><button type="button" onclick="samSort('count')" id="sam-sort-count" style="background:#1b66b3;color:#fff">Einsätze ↓</button></div>
+          <button type="button" class="sam-export" onclick="samExportExcel()" title="Aktuell angezeigte Einsätze als Excel herunterladen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Excel exportieren</button>
         </div>
-        <button onclick="samExportExcel()" title="Aktuell angezeigte Einsätze als Excel herunterladen"
-          style="padding:7px 13px;border:2px solid #15803d;border-radius:5px;background:#16a34a;color:#fff;font-size:11.5px;font-weight:850;cursor:pointer;font-family:inherit;white-space:nowrap;">&#11015;&#65039; Excel</button>
+        <div class="sam-segments sam-chart-tabs" id="sam-chart-tabs" style="display:none"><button type="button" id="sam-chart-matrix" onclick="samSetChartMode('matrix')" style="background:#1b66b3;color:#fff">Einsatzmatrix</button><button type="button" id="sam-chart-drivers" onclick="samSetChartMode('drivers')">Einsätze je Fahrer</button><button type="button" id="sam-chart-months" onclick="samSetChartMode('months')">Monatsverteilung</button></div>
+        <details class="sam-rule"><summary>Berechnungsgrundlage anzeigen</summary><p>Grundlage sind ausschließlich die tatsächlichen Schichten von der Fahrerkarte. Hofdienste sind NICHT berücksichtigt.</p><p>Die Zuordnung erfolgt primär über die MA-Nummer. Gezählt wird der Anfangstag: Samstag immer, Freitag ab 18 Uhr als Fr→Sa und Sonntag bis einschließlich 15 Uhr.</p></details>
       </div>
-
-      <div id="sam-chart-tabs" style="display:none;gap:5px;flex-wrap:wrap;margin:0 0 11px 0;">
-        <button id="sam-chart-matrix" onclick="samSetChartMode('matrix')" style="padding:6px 11px;border:1px solid #1b66b3;border-radius:5px;background:#1b66b3;color:#fff;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;">Einsatzmatrix</button>
-        <button id="sam-chart-drivers" onclick="samSetChartMode('drivers')" style="padding:6px 11px;border:1px solid #1b66b3;border-radius:5px;background:#fff;color:#1b66b3;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;">Einsätze je Fahrer</button>
-        <button id="sam-chart-months" onclick="samSetChartMode('months')" style="padding:6px 11px;border:1px solid #1b66b3;border-radius:5px;background:#fff;color:#1b66b3;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;">Monatsverteilung</button>
-      </div>
-
-      <div id="sam-stats" style="margin-bottom:12px;"></div>
+      <div id="sam-stats"></div>
       <div id="sam-content"></div>
     </div>
   </div>
@@ -43167,14 +43216,91 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')closeBuildI
       #panel-gk .gk-ff-row:first-child{{border-top:none;}}
       #panel-gk .gk-ff-long{{background:#f8fbff;line-height:1.6;}}
       #panel-gk .gk-empty{{color:#94a3b8;padding:70px;text-align:center;font-size:14px;}}
+
+      /* NFC V60 – Großkunden: Kundenverzeichnis und Detailansicht */
+      #panel-gk{{--ink:#123252;--gk-line:#d5e0eb;--gk-navy:#0b315b;--gk-blue:#1769b5;--gk-muted:#526b83;flex-direction:row!important;gap:16px;padding:16px 20px 20px;min-height:0;min-width:0;box-sizing:border-box;container-type:inline-size;}}
+      #panel-gk,#panel-gk *{{box-sizing:border-box;}}
+      #panel-gk .gk-head{{flex:0 0 258px;width:258px;min-height:0;min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid var(--gk-line);border-radius:11px;padding:0;overflow:hidden;box-shadow:0 2px 6px #0b315b09;}}
+      #panel-gk .gk-titlerow{{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:17px 14px 12px;margin:0;background:#f8fafc;border-bottom:1px solid #e0e8f0;}}
+      #panel-gk .gk-title{{display:flex;align-items:center;gap:7px;white-space:normal;font-size:15px;line-height:1.3;font-weight:750;color:var(--gk-navy);letter-spacing:-.25px;}}
+      #panel-gk .gk-dot{{width:4px;height:20px;border-radius:2px;background:#ffcf00;box-shadow:none;flex-shrink:0;}}
+      #panel-gk .gk-count{{margin-left:auto;background:#e6eef7;border:0;color:#163f68;font-size:11px;padding:3px 7px;border-radius:5px;}}
+      #panel-gk .gk-searchwrap{{flex:none;min-width:0;max-width:none;width:100%;}}
+      #panel-gk .gk-sicon{{left:10px;display:flex;opacity:1;color:#58738d;}}
+      #panel-gk .gk-search{{height:39px;border:1px solid #c8d6e5;padding:8px 9px 8px 33px;font-size:12px;font-weight:500;min-width:0;}}
+      #panel-gk .gk-stat{{margin-left:0;color:#526b83;font-size:11px;font-weight:600;}}
+      #panel-gk .gk-tiles{{display:flex;flex-direction:column;flex:1;min-height:0;flex-wrap:nowrap;gap:5px;max-height:none;overflow-y:auto;overflow-x:hidden;padding:9px;scrollbar-width:thin;scrollbar-color:#b7c9dc transparent;}}
+      #panel-gk .gk-tile{{position:relative;flex:0 0 auto;width:100%;min-width:0;max-width:none;min-height:54px;padding:9px 10px;gap:10px;border:1px solid transparent;border-radius:7px;background:#fff;box-shadow:none;}}
+      #panel-gk .gk-tile:hover{{transform:none;background:#f0f5fb;border-color:#dbe5ef;box-shadow:none;}}
+      #panel-gk .gk-tile.is-active{{background:#e5eff9;border-color:#a9c5e1;box-shadow:inset 4px 0 #ffcf00;}}
+      #panel-gk .gk-tile:focus-visible{{outline:2px solid #1769b5;outline-offset:-2px;box-shadow:none;}}
+      #panel-gk .gk-tile-txt{{flex:1;gap:4px;}}
+      #panel-gk .gk-tile-name{{font-size:13px;font-weight:700;color:#123252;white-space:normal;overflow-wrap:anywhere;}}
+      #panel-gk .gk-tile-meta{{color:#526b83;font-size:11px;font-weight:500;}}
+      #panel-gk .gk-mono{{width:34px;height:34px;border-radius:7px;background:#edf3fa;color:#23527e;font-weight:750;}}
+      #panel-gk .gk-tile.is-active .gk-mono{{background:#0b315b;color:#fff;}}
+      #panel-gk .gk-detail{{flex:1;min-height:0;min-width:0;padding:0 3px 16px 0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#b7c9dc transparent;}}
+      #panel-gk .gk-fade{{width:100%;max-width:none!important;min-width:0;animation:none;}}
+      #panel-gk .gk-hero{{background:linear-gradient(115deg,#0b315b,#164d7b);border:0;border-bottom:4px solid #ffcf00;border-radius:11px;padding:19px 20px;margin-bottom:14px;gap:14px;box-shadow:0 2px 6px #0b315b12;}}
+      #panel-gk .gk-hero-mono{{width:52px;height:52px;border-radius:9px;background:#ffffff1a;border:1px solid #ffffff35;box-shadow:none;color:#fff;font-size:19px;}}
+      #panel-gk .gk-hero-name{{font-size:24px;line-height:1.18;color:#fff;font-weight:750;overflow-wrap:anywhere;}}
+      #panel-gk .gk-hero-sub{{color:#d5e5f4;font-size:12px;font-weight:500;margin-top:5px;}}
+      #panel-gk .gk-actions{{gap:7px;max-width:100%;}}
+      #panel-gk .gk-act{{background:#ffcf00;color:#102f50;border:1px solid #ffcf00;border-radius:7px;padding:9px 12px;font-size:12px;font-weight:750;box-shadow:none;white-space:normal;}}
+      #panel-gk .gk-act:hover{{background:#ffe067;filter:none;transform:none;}}
+      #panel-gk .gk-act-sm{{background:#f0f5fb;color:#123b64;border-color:#cfdfed;}}
+      #panel-gk .gk-act-sm:hover{{background:#e2eef9;}}
+      #panel-gk .gk-card{{border:1px solid var(--gk-line);border-radius:10px;box-shadow:0 2px 5px #0b315b08;margin-bottom:14px;}}
+      #panel-gk .gk-card-h{{background:#f5f8fc;border-bottom:1px solid #dfe8f1;padding:13px 15px;}}
+      #panel-gk .gk-eyebrow{{font-size:13px;font-weight:750;letter-spacing:0;text-transform:none;color:#153b64;}}
+      #panel-gk .gk-eyebrow::before{{width:3px;height:15px;background:#1769b5;border-radius:2px;}}
+      #panel-gk .gk-cnt{{color:#526b83;background:#e7eef6;border-radius:5px;padding:3px 7px;font-size:11px;}}
+      #panel-gk .gk-card-b{{padding:3px 15px 11px;}}
+      #panel-gk .gk-loc{{gap:10px 20px;padding:14px 0;border-top-color:#e8eef5;}}
+      #panel-gk .gk-loc-name{{min-width:0;max-width:100%;flex:1 1 190px;font-size:13px;font-weight:750;overflow-wrap:anywhere;}}
+      #panel-gk .gk-loc-addr{{flex:1 1 180px;min-width:0;font-size:13px;overflow-wrap:anywhere;}}
+      #panel-gk .gk-loc-chip{{background:#f5f8fc;border:1px solid #dce5ef;border-radius:7px;flex-wrap:wrap;max-width:100%;overflow-wrap:anywhere;}}
+      #panel-gk .gk-knr{{background:#e9f1f9;border-color:#d5e2ef;border-radius:4px;white-space:nowrap;}}
+      #panel-gk .gk-knr-l{{color:#526b83;}}
+      #panel-gk .gk-knr-v{{color:#153b64;font-size:11px;}}
+      #panel-gk .gk-grid{{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;}}
+      #panel-gk .gk-grid>div:empty{{display:none;}}
+      #panel-gk .gk-grid>div:only-child,#panel-gk .gk-grid>div:first-child:has(+div:empty),#panel-gk .gk-grid>div:empty+div{{grid-column:1/-1;}}
+      #panel-gk .gk-c-sec{{margin:10px 0 4px;padding:7px 9px;background:#eaf1f8;border-radius:5px;border:0;}}
+      #panel-gk .gk-c-sec-l{{font-size:11px;font-weight:750;color:#25496d;letter-spacing:.35px;}}
+      #panel-gk .gk-c-row{{gap:7px 12px;flex-wrap:wrap;padding:11px 0;border-bottom-color:#e8eef5;}}
+      #panel-gk .gk-c-left{{flex:1 1 180px;}}
+      #panel-gk .gk-mail{{font-size:13px;color:#175d9c;font-weight:600;overflow-wrap:anywhere;}}
+      #panel-gk .gk-tel{{padding:5px 8px;border:1px solid #d7e4f0;border-radius:5px;background:#f0f5fb;color:#164e80;font-size:12px;white-space:normal;overflow-wrap:anywhere;max-width:100%;}}
+      #panel-gk .gk-tel:hover{{background:#e1edf9;text-decoration:underline;}}
+      #panel-gk .gk-tel-i{{color:#1769b5;}}
+      #panel-gk .gk-c-other{{flex-wrap:wrap;gap:5px 12px;padding:10px 0;}}
+      #panel-gk .gk-c-other-l{{color:#526b83;}}
+      #panel-gk .gk-c-other-v{{min-width:0;overflow-wrap:anywhere;font-size:13px;}}
+      #panel-gk .gk-hint{{padding:13px 15px;border-top-color:#e8eef5;}}
+      #panel-gk .gk-hint-n{{background:#eaf1f8;color:#255580;border-radius:5px;width:23px;height:23px;}}
+      #panel-gk .gk-hint-t{{font-size:13px;line-height:1.55;min-width:0;overflow-wrap:anywhere;}}
+      #panel-gk .gk-ff-row{{padding:12px 15px;font-size:13px;overflow-wrap:anywhere;}}
+      #panel-gk .gk-picnic-alert{{background:#fff1f1;color:#801d1d;border:1px solid #e7a5a5;border-left:5px solid #c62828;border-radius:10px;box-shadow:none;padding:17px;gap:13px;align-items:flex-start;}}
+      #panel-gk .gk-picnic-alert-icon{{width:39px;height:39px;border-radius:7px;background:#b91c1c;color:white;font-size:21px;box-shadow:none;}}
+      #panel-gk .gk-picnic-alert-title{{font-size:15px;line-height:1.35;letter-spacing:0;margin-bottom:5px;font-weight:800;}}
+      #panel-gk .gk-picnic-alert-text{{font-size:13px;font-weight:650;line-height:1.5;}}
+      #panel-gk .gk-picnic-alert a{{color:#8f2020;font-size:12px;font-weight:750;}}
+      #panel-gk .gk-picnic-alert-phone{{background:#b91c1c;color:#fff!important;padding:7px 9px;border-radius:5px;font-size:13px!important;box-shadow:none;white-space:normal;}}
+      #panel-gk .gk-picnic-time{{width:100%;background:#fff5da;border:1px solid #e9c66c;border-left:4px solid #e7a100;border-radius:7px;padding:11px 12px;box-shadow:none;color:#754500;font-size:13px;overflow-wrap:anywhere;}}
+      #panel-gk .gk-picnic-time::before{{display:block;color:#825100;font-size:10px;letter-spacing:.7px;margin-bottom:4px;content:"ANLIEFERZEIT";}}
+      #panel-gk .gk-empty{{padding:40px 18px;background:#fff;border:1px dashed #c7d7e7;border-radius:10px;color:#526b83;}}
+      #panel-gk a:focus-visible,#panel-gk button:focus-visible{{outline:2px solid #1769b5;outline-offset:2px;}}
+      @container (max-width:1080px){{#panel-gk .gk-grid{{grid-template-columns:minmax(0,1fr);}}#panel-gk .gk-head{{flex-basis:228px;width:228px;}}}}
+      @media(max-width:850px){{#panel-gk{{flex-direction:column!important;gap:10px;padding:12px;}}#panel-gk .gk-head{{width:100%;flex:0 0 auto;}}#panel-gk .gk-titlerow{{gap:8px;padding:10px 12px;}}#panel-gk .gk-tiles{{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:85px;}}#panel-gk .gk-tile{{width:auto;min-width:150px;max-width:220px;}}#panel-gk .gk-detail{{padding:0 0 12px;}}#panel-gk .gk-hero{{padding:14px;}}}}
     </style>
     <!-- Kopf / Suche -->
     <div class="gk-head">
       <div class="gk-titlerow">
-        <div class="gk-title"><span class="gk-dot"></span>Gro&#223;kunden <span id="gk-count" class="gk-count"></span></div>
+        <div class="gk-title"><span class="gk-dot"></span>Kundenverzeichnis <span id="gk-count" class="gk-count"></span></div>
         <div class="gk-searchwrap">
-          <span class="gk-sicon">&#128269;</span>
-          <input id="gk-search" class="gk-search" placeholder="Gro&#223;kunden suchen..." oninput="gkFilter(this.value)">
+          <span class="gk-sicon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg></span>
+          <input id="gk-search" class="gk-search" aria-label="Großkunden suchen" placeholder="Name oder Kundennummer" oninput="gkFilter(this.value)">
         </div>
         <span id="gk-stats" class="gk-stat"></span>
       </div>
@@ -43534,8 +43660,8 @@ function showArea(s) {{
     samViewMode = s === "sam_graph" ? "charts" : "list";
     var samTitle = document.getElementById("sam-panel-title");
     if(samTitle) samTitle.innerHTML = s === "sam_graph"
-      ? "&#128202; Graph – Sa + So Einsätze"
-      : "&#128664; Sa + So Einsätze";
+      ? "Auswertungen · Wochenendeinsätze"
+      : "Sa + So Einsätze";
     var samSortBtns = document.getElementById("sam-list-sort-buttons");
     var samChartTabs = document.getElementById("sam-chart-tabs");
     if(samSortBtns) samSortBtns.style.display = samViewMode === "list" ? "flex" : "none";
@@ -44156,6 +44282,7 @@ function gkBuildTiles(activeIdx) {{
       : (multiCount ? "<span class='gk-tile-meta'>" + multiCount + " Standorte</span>" : "");
     html += "<button type='button' onclick='gkShow(" + realIdx + ")'"
           + " class='gk-tile" + (active ? " is-active" : "") + "'"
+          + " aria-pressed='" + (active ? "true" : "false") + "'"
           + " style='" + gkAccentStyle(k.name) + "'>"
           + gkMonoHtml(k.name, "gk-mono")
           + "<span class='gk-tile-txt'>"
@@ -44712,13 +44839,9 @@ function samSetChartMode(mode) {{
   samRender((document.getElementById("sam-search")||{{value:""}}).value);
 }}
 
-function samStatBtn(status, html, bg, color, title) {{
+function samStatBtn(status, count, label, color, icon, title) {{
   var active = samStatusFilter === status;
-  return "<button type='button' onclick='samSetStatusFilter(&quot;"+status+"&quot;)' title='"+samEsc(title||"")+"' " +
-    "style='display:inline-flex;align-items:center;gap:3px;border-radius:4px;padding:2px 8px;" +
-    "font-family:inherit;font-size:11px;font-weight:800;line-height:1.4;cursor:pointer;" +
-    "background:"+bg+";color:"+color+";border:1px solid "+(active?color:"transparent")+";" +
-    "box-shadow:"+(active?"0 0 0 2px rgba(15,23,42,.10) inset":"none")+";'>" + html + "</button>";
+  return "<button type='button' class='sam-kpi' aria-pressed='"+active+"' onclick='samSetStatusFilter(&quot;"+status+"&quot;)' title='"+samAttr(title)+"' style='--sam-status:"+color+"'><span class='sam-kpi-icon' aria-hidden='true'>"+icon+"</span><span class='sam-kpi-label'>"+samEsc(label)+"</span><span class='sam-kpi-number'>"+count+"</span><span class='sam-kpi-foot'>"+(active?"Aktiver Filter":"Filtern")+"</span></button>";
 }}
 
 function samSaturdaysElapsed(year) {{
@@ -44956,14 +45079,13 @@ function samRender(q) {{
   var nCrit = baseFiltered.filter(function(d){{return d._status==="crit";}}).length;
 
   if(statsEl) statsEl.innerHTML =
-    "<div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:11px;'>" +
-    samStatBtn("all", baseFiltered.length+" Fahrer", "#eef2f7", "#64748b", "Alle Fahrer anzeigen") +
-    samStatBtn("done", "&#10003; Ziel erreicht: "+nDone, "#dcfce7", "#16a34a", "Nur Fahrer mit erreichtem Jahresziel anzeigen") +
-    samStatBtn("ok", "&#8679; Im Soll: "+nOk, "#dbeafe", "#1b66b3", "Nur Fahrer im Soll anzeigen") +
-    samStatBtn("warn", "&#9888; Leicht hinter: "+nWarn, "#fef3c7", "#d97706", "Nur Fahrer leicht hinter Soll anzeigen") +
-    samStatBtn("crit", "&#8595; Rückstand: "+nCrit, "#fee2e2", "#dc2626", "Nur Fahrer mit Rückstand anzeigen") +
-    "<span style='margin-left:auto;color:#64748b;font-size:10px;'>"+sollText+": <b style='color:#1b66b3;'>"+soll+"</b> / "+SAM_ZIEL+
-      " &nbsp;("+satElapsed+" von "+satTotal+" Samstagen)</span></div>";
+    "<div class='sam-kpis'>" +
+    samStatBtn("all", baseFiltered.length, "Fahrer gesamt", "#155a96", "●", "Alle Fahrer anzeigen") +
+    samStatBtn("done", nDone, "Ziel erreicht", "#16803d", "✓", "Nur Fahrer mit erreichtem Jahresziel anzeigen") +
+    samStatBtn("ok", nOk, "Im Soll", "#1769b5", "↑", "Nur Fahrer im Soll anzeigen") +
+    samStatBtn("warn", nWarn, "Leicht hinter Soll", "#a56508", "!", "Nur Fahrer leicht hinter Soll anzeigen") +
+    samStatBtn("crit", nCrit, "Rückstand", "#c62d36", "↓", "Nur Fahrer mit Rückstand anzeigen") +
+    "<div class='sam-kpi'><span class='sam-kpi-label'>"+samEsc(sollText)+"</span><span class='sam-kpi-number'>"+soll+" <small style='font-size:13px;color:#64788b'>/ "+SAM_ZIEL+"</small></span><span class='sam-kpi-foot'>"+satElapsed+" von "+satTotal+" Samstagen</span></div></div>";
 
   if(samViewMode === "charts") {{
     samRenderCharts(filtered, selectedYear, soll, satTotal, satElapsed);
@@ -44971,67 +45093,47 @@ function samRender(q) {{
   }}
 
   var statusCfg = {{
-    done: {{border:"#16a34a",bg:"#f0fdf4",badge:"#16a34a",icon:"✓",label:"Jahresziel erreicht"}},
-    ok:   {{border:"#1b66b3",bg:"#eff6ff",badge:"#1b66b3",icon:"↑",label:"Im Soll"}},
-    warn: {{border:"#d97706",bg:"#fffbeb",badge:"#d97706",icon:"⚠",label:"Leicht hinter Soll"}},
-    crit: {{border:"#dc2626",bg:"#fff1f2",badge:"#dc2626",icon:"↓",label:"Rückstand"}}
+    done: {{color:"#16803d",soft:"#eaf6ed",label:"Jahresziel erreicht"}},
+    ok: {{color:"#1769b5",soft:"#eaf2fb",label:"Im Soll"}},
+    warn: {{color:"#a56508",soft:"#fff4d8",label:"Leicht hinter Soll"}},
+    crit: {{color:"#c62d36",soft:"#fff0f1",label:"Rückstand"}}
   }};
-
-  var html = "<div style='display:flex;flex-direction:column;gap:8px;'>";
+  var html = "<div class='sam-list-head'><strong>Fahrerübersicht</strong><span>"+filtered.length+" von "+baseFiltered.length+" Fahrern · Jahresziel: "+SAM_ZIEL+" Einsätze</span></div><div class='sam-driver-list'>";
   filtered.forEach(function(d, idx) {{
     var cfg = statusCfg[d._status] || statusCfg.crit;
     var einsaetzeThisYear = d._selectedCount;
     var pct = Math.min(100, Math.round(einsaetzeThisYear / SAM_ZIEL * 100));
     var sollPct = Math.min(100, Math.round(soll / SAM_ZIEL * 100));
-
+    var initials = String(d.name||"").trim().split(/[,\\s]+/).filter(Boolean).slice(0,2).map(function(n){{return n.charAt(0).toUpperCase();}}).join("") || "–";
     var sortedDaten = (d._byYear[String(selectedYear)]||[]).slice().sort(function(a,b){{
-      return String(a.iso||a.datum||"").localeCompare(String(b.iso||b.datum||""));
+      return (samDateFromEntry(b)||new Date(0))-(samDateFromEntry(a)||new Date(0));
     }});
-
-    var datesHtml = sortedDaten.length ? sortedDaten.map(function(e) {{
-      var infoTxt = String(e.tour||"").trim();
-      var startTxt = String(e.beginn||"").trim();
-      var infoHtml = infoTxt ? " <b style='color:#1b66b3;'>"+samEsc(infoTxt)+"</b>" : "";
-      if(startTxt) infoHtml += " <span style='color:#64748b;'>"+samEsc(startTxt)+" Uhr</span>";
-      return "<span style='display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #d8dee8;border-radius:5px;padding:4px 8px;margin:3px;font-size:10.5px;color:#334155;'>" +
-        "<b style='color:"+cfg.badge+";'>"+samEsc(e.tag||"Sa")+"</b> "+samEsc(e.datum||"")+infoHtml+"</span>";
-    }}).join("") : "<span style='display:inline-block;color:#64748b;font-size:11px;padding:4px 0;'>Keine Einsätze im gewählten Jahr.</span>";
-
-    var otherYears = Object.keys(d._byYear).filter(function(y){{ return y !== String(selectedYear); }}).sort().reverse();
+    var datesHtml = sortedDaten.length ? "<div class='sam-history-wrap'><table class='sam-history'><thead><tr><th>Datum</th><th>KW</th><th>Einsatzart</th><th>Beginn</th><th>LKW</th></tr></thead><tbody>" + sortedDaten.map(function(e){{
+      var date = samDateFromEntry(e);
+      var dateText = date ? date.toLocaleDateString('de-DE',{{day:'2-digit',month:'2-digit',year:'numeric'}}) : String(e.datum||"–");
+      var kwMatch=String(e.datum||"").match(/KW\\s*(\\d{{1,2}})/i);
+      var kw = kwMatch ? kwMatch[1] : (date ? samISOWeek(date) : "–");
+      var tag = String(e.tag||"Sa"), isSo=tag==="So", isFr=tag.indexOf("Fr")===0;
+      var label=isSo?"Sonntag":(isFr?"Fr → Sa":"Samstag");
+      var color=isSo?"#a56508":(isFr?"#6941b5":"#1769b5"), soft=isSo?"#fff4df":(isFr?"#f1eafb":"#eaf2fb");
+      return "<tr><td>"+samEsc(dateText)+"</td><td>"+samEsc(kw)+"</td><td><span class='sam-type' style='--sam-type:"+color+";--sam-type-bg:"+soft+"'>"+label+"</span></td><td>"+samEsc(e.beginn||"–")+"</td><td>"+samEsc(e.tour||"–")+"</td></tr>";
+    }}).join("")+"</tbody></table></div>" : "<div class='sam-empty'>Keine Einsätze im gewählten Jahr.</div>";
+    var otherYears = Object.keys(d._byYear).filter(function(y){{return y!==String(selectedYear);}}).sort().reverse();
     var prevHtml = "";
-    if(otherYears.length) {{
-      prevHtml = "<div style='margin-top:7px;display:flex;gap:4px;flex-wrap:wrap;'>";
-      otherYears.forEach(function(y) {{
-        var n = d._byYear[y].length;
-        var metTarget = n >= SAM_ZIEL;
-        prevHtml += "<span style='font-size:9px;padding:2px 7px;border-radius:5px;font-weight:800;background:"+
-          (metTarget?"#dcfce7":"#fee2e2")+";color:"+(metTarget?"#16a34a":"#dc2626")+";'>"+
-          samEsc(y)+": "+n+(metTarget?" ✓":" ✗")+"</span>";
-      }});
-      prevHtml += "</div>";
+    if(otherYears.length){{
+      prevHtml="<div style='margin-top:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:#526b83'><span>Vorjahre:</span>";
+      otherYears.forEach(function(y){{var n=d._byYear[y].length;var metTarget=n>=SAM_ZIEL;prevHtml+="<span style='background:"+(metTarget?"#eaf6ed":"#fff0f1")+";color:"+(metTarget?"#16803d":"#c62d36")+";border-radius:5px;padding:4px 8px;font-weight:700'>"+samEsc(y)+": "+n+(metTarget?" ✓":"")+"</span>";}});
+      prevHtml+="</div>";
     }}
-
-    html +=
-      "<div onclick='samToggle(this)' style='background:"+cfg.bg+";border:2px solid "+cfg.border+";border-left-width:8px;border-radius:6px;cursor:pointer;overflow:hidden;box-shadow:0 1px 4px rgba(15,23,42,.06);'>" +
-        "<div style='display:grid;grid-template-columns:42px minmax(180px,1fr) 150px 130px 34px;gap:10px;align-items:center;padding:10px 12px;'>" +
-          "<div style='font-size:12px;font-weight:900;color:"+cfg.badge+";'>#"+(idx+1)+"</div>" +
-          "<div style='min-width:0;'><div style='font-weight:900;font-size:14px;color:#0b1220;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>"+samEsc(d.name)+"</div>" +
-            "<div style='display:inline-flex;align-items:center;gap:5px;margin-top:4px;background:"+cfg.badge+";color:#fff;border-radius:5px;padding:2px 8px;font-size:10px;font-weight:900;'>"+cfg.icon+" "+cfg.label+"</div></div>" +
-          "<div style='min-width:120px;'><div style='height:12px;background:#e4e9f0;border-radius:999px;position:relative;overflow:hidden;'>" +
-            "<div style='position:absolute;left:0;top:0;height:100%;width:"+pct+"%;background:"+cfg.badge+";border-radius:999px;'></div>" +
-            "<div style='position:absolute;left:"+sollPct+"%;top:0;width:2px;height:100%;background:#334155;opacity:.45;'></div></div>" +
-            "<div style='margin-top:3px;font-size:9px;color:#64748b;font-weight:700;'>"+sollText+": "+soll+" / Ziel: "+SAM_ZIEL+"</div></div>" +
-          "<div style='text-align:right;'><div style='font-size:26px;font-weight:950;color:"+cfg.badge+";line-height:1;'>"+einsaetzeThisYear+"</div>" +
-            "<div style='font-size:9px;color:#64748b;font-weight:800;'>Einsätze</div></div>" +
-          "<div class='sam-arrow' style='font-size:18px;font-weight:900;color:"+cfg.badge+";text-align:right;'>⌄</div></div>" +
-        "<div class='sam-dates' style='display:none;background:rgba(255,255,255,.72);border-top:1px solid rgba(148,163,184,.35);padding:9px 12px 10px 64px;'>" +
-          "<div style='font-size:10px;text-transform:uppercase;letter-spacing:.35px;font-weight:900;color:#64748b;margin-bottom:5px;'>Einsätze im Jahr "+samEsc(selectedYear)+"</div>" +
-          datesHtml + prevHtml + "</div></div>";
+    html += "<div class='sam-driver' style='--sam-status:"+cfg.color+";--sam-soft:"+cfg.soft+"'>"+
+      "<button class='sam-driver-head' type='button' aria-expanded='false' aria-controls='sam-history-"+idx+"' onclick='samToggle(this.parentElement)'>"+
+      "<span class='sam-avatar' aria-hidden='true'>"+samEsc(initials)+"</span>"+
+      "<span style='min-width:0'><span class='sam-name' title='"+samAttr(d.name)+"'>"+samEsc(d.name)+"</span><span class='sam-status'>"+cfg.label+"</span></span>"+
+      "<span class='sam-driver-progress'><span class='sam-progress' style='display:block'><span class='sam-progress-fill' style='width:"+pct+"%'></span><span class='sam-progress-target' style='left:calc("+sollPct+"% - 1px)'></span></span><span class='sam-progress-caption'>"+samEsc(sollText)+": "+soll+" · Ziel: "+SAM_ZIEL+"</span></span>"+
+      "<span class='sam-driver-count'>"+einsaetzeThisYear+" <small>/ "+SAM_ZIEL+"</small><span class='sam-driver-count-label'>Einsätze</span></span><span class='sam-arrow' aria-hidden='true'>⌄</span></button>"+
+      "<div id='sam-history-"+idx+"' class='sam-dates' style='display:none'><div class='sam-history-title'>Einsatzhistorie "+samEsc(selectedYear)+" · Neueste zuerst</div>"+datesHtml+prevHtml+"</div></div>";
   }});
-
-  if(!filtered.length) {{
-    html += "<div style='background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:28px;text-align:center;color:#64748b;font-size:13px;'>Keine Fahrer für diesen Filter.</div>";
-  }}
+  if(!filtered.length) html += "<div class='sam-empty'>Keine Fahrer für diesen Filter.</div>";
   html += "</div>";
   content.innerHTML = html;
 }}
@@ -45221,9 +45323,9 @@ function samRenderMatrix(drivers, year, satTotal, satElapsed) {{
   while(d.getDay() !== 6) d.setDate(d.getDate()+1);
   while(d.getFullYear() === year) {{ sats.push(new Date(d)); d.setDate(d.getDate()+7); }}
 
-  var html = "<div style='background:#fff;border:1px solid #cbd5e1;border-radius:7px;box-shadow:0 1px 5px rgba(15,23,42,.06);overflow:hidden;'>"+
+  var html = "<div class='sam-chart-card' style='background:#fff;border:1px solid #cbd5e1;border-radius:7px;box-shadow:0 1px 5px rgba(15,23,42,.06);overflow:hidden;'>"+
     "<div style='display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:11px 13px;border-bottom:1px solid #e2e8f0;background:#f8fafc;'>"+
-      "<div style='font-size:14px;font-weight:900;color:#0f172a;'>Einsatzmatrix "+samEsc(year)+"</div>"+
+      "<div style='font-size:16px;font-weight:750;color:#173b61;'>Einsatzmatrix "+samEsc(year)+"</div>"+
       samLegend()+"</div>";
 
   if(!drivers.length) {{
@@ -45231,15 +45333,15 @@ function samRenderMatrix(drivers, year, satTotal, satElapsed) {{
     return;
   }}
 
-  html += "<div style='overflow-x:auto;overflow-y:hidden;width:100%;max-height:none;'>"+
+  html += "<div style='overflow:auto;width:100%;max-height:65vh;'>"+
     "<table style='border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:"+(210+sats.length*39)+"px;width:max-content;font-size:9px;'>"+
-    "<thead><tr><th style='position:sticky;left:0;top:0;z-index:5;width:210px;min-width:210px;background:#e2e8f0;border-right:2px solid #94a3b8;border-bottom:1px solid #94a3b8;padding:7px 9px;text-align:left;font-size:10px;color:#334155;'>Fahrer</th>";
+    "<thead><tr><th style='position:sticky;left:0;top:0;z-index:5;width:210px;min-width:210px;background:#dce9f5;border-right:2px solid #94a3b8;border-bottom:1px solid #94a3b8;padding:7px 9px;text-align:left;font-size:10px;color:#334155;'>Fahrer</th>";
   sats.forEach(function(s, idx) {{
     var future = year === new Date().getFullYear() && idx >= satElapsed;
-    html += "<th title='Samstag, "+samAttr(samShortDate(s)+year)+"' style='position:sticky;top:0;z-index:3;width:39px;min-width:39px;max-width:39px;background:"+(future?"#f8fafc":"#e2e8f0")+";border-right:1px solid #cbd5e1;border-bottom:1px solid #94a3b8;padding:4px 1px;text-align:center;color:"+(future?"#94a3b8":"#334155")+";'>"+
+    html += "<th title='Samstag, "+samAttr(samShortDate(s)+year)+"' style='position:sticky;top:0;z-index:3;width:39px;min-width:39px;max-width:39px;background:"+(future?"#f4f7fa":"#dce9f5")+";border-right:1px solid #cbd5e1;border-bottom:1px solid #94a3b8;padding:4px 1px;text-align:center;color:"+(future?"#94a3b8":"#334155")+";'>"+
       "<div style='font-size:8px;font-weight:900;'>KW"+samISOWeek(s)+"</div><div style='font-size:7.5px;'>"+samShortDate(s)+"</div></th>";
   }});
-  html += "<th style='position:sticky;right:0;top:0;z-index:5;width:54px;min-width:54px;background:#e2e8f0;border-left:2px solid #94a3b8;border-bottom:1px solid #94a3b8;text-align:center;color:#334155;'>Σ</th></tr></thead><tbody>";
+  html += "<th style='position:sticky;right:0;top:0;z-index:5;width:54px;min-width:54px;background:#dce9f5;border-left:2px solid #94a3b8;border-bottom:1px solid #94a3b8;text-align:center;color:#334155;'>Σ</th></tr></thead><tbody>";
 
   drivers.slice().sort(function(a,b){{return String(a.name||"").localeCompare(String(b.name||""),"de");}}).forEach(function(driver, rowIdx) {{
     var weekendMap = {{}};
@@ -45298,17 +45400,17 @@ function samRenderDriverBars(drivers, year, soll) {{
   }}
   var list = drivers.slice().sort(function(a,b){{return b._selectedCount-a._selectedCount || String(a.name).localeCompare(String(b.name),"de");}});
   var maxVal = Math.max.apply(null, list.map(function(d){{return d._selectedCount;}}).concat([SAM_ZIEL,1]));
-  var html = "<div style='background:#fff;border:1px solid #cbd5e1;border-radius:7px;padding:13px;box-shadow:0 1px 5px rgba(15,23,42,.06);'>"+
+  var html = "<div class='sam-chart-card' style='background:#fff;border:1px solid #cbd5e1;border-radius:7px;padding:13px;box-shadow:0 1px 5px rgba(15,23,42,.06);'>"+
     "<div style='display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:13px;'>"+
-    "<div><div style='font-size:14px;font-weight:900;color:#0f172a;'>Einsätze je Fahrer "+samEsc(year)+"</div><div style='font-size:10.5px;color:#64748b;margin-top:2px;'>Gestapelt nach Einsatzart; die dunkle Markierung zeigt das Jahresziel "+SAM_ZIEL+".</div></div>"+samLegend()+"</div>";
+    "<div><div style='font-size:16px;font-weight:750;color:#173b61;'>Einsätze je Fahrer "+samEsc(year)+"</div><div style='font-size:10.5px;color:#64748b;margin-top:2px;'>Gestapelt nach Einsatzart; die dunkle Markierung zeigt das Jahresziel "+SAM_ZIEL+".</div></div>"+samLegend()+"</div>";
   list.forEach(function(d) {{
     var entries = d._byYear[String(year)]||[];
     var fr=0,sa=0,so=0;
     entries.forEach(function(e){{var t=String(e.tag||"Sa"); if(t==="So")so++; else if(t.indexOf("Fr")===0)fr++; else sa++;}});
     var frPct=fr/maxVal*100, saPct=sa/maxVal*100, soPct=so/maxVal*100, zielPct=SAM_ZIEL/maxVal*100;
-    html += "<div style='display:grid;grid-template-columns:minmax(170px,260px) minmax(280px,1fr) 52px;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid #eef2f7;'>"+
+    html += "<div style='display:grid;grid-template-columns:minmax(105px,260px) minmax(100px,1fr) 52px;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid #eef2f7;'>"+
       "<div style='font-size:11.5px;font-weight:850;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' title='"+samAttr(d.name)+"'>"+samEsc(d.name)+"</div>"+
-      "<div><div style='height:18px;background:#eef2f7;border-radius:4px;position:relative;overflow:hidden;display:flex;'>"+
+      "<div><div style='height:18px;background:#e9eff6;border-radius:6px;position:relative;overflow:hidden;display:flex;'>"+
         "<span title='Fr→Sa: "+fr+"' style='height:100%;width:"+frPct+"%;background:#7c3aed;'></span>"+
         "<span title='Samstag: "+sa+"' style='height:100%;width:"+saPct+"%;background:#1b66b3;'></span>"+
         "<span title='Sonntag: "+so+"' style='height:100%;width:"+soPct+"%;background:#d97706;'></span>"+
@@ -45336,10 +45438,10 @@ function samRenderMonths(drivers, year) {{
   }});
   var maxVal = Math.max.apply(null, months.map(function(m){{return m.total;}}).concat([1]));
   var names = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
-  var html = "<div style='background:#fff;border:1px solid #cbd5e1;border-radius:7px;padding:13px;box-shadow:0 1px 5px rgba(15,23,42,.06);'>"+
+  var html = "<div class='sam-chart-card' style='background:#fff;border:1px solid #cbd5e1;border-radius:7px;padding:13px;box-shadow:0 1px 5px rgba(15,23,42,.06);'>"+
     "<div style='display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;'>"+
-    "<div><div style='font-size:14px;font-weight:900;color:#0f172a;'>Monatsverteilung "+samEsc(year)+"</div><div style='font-size:10.5px;color:#64748b;margin-top:2px;'>Anzahl aller Einsätze der aktuell gefilterten Fahrer pro Monat.</div></div>"+samLegend()+"</div>"+
-    "<div style='height:310px;display:flex;align-items:flex-end;gap:8px;border-left:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;padding:14px 10px 0 10px;background:linear-gradient(to top,#f8fafc,#fff);'>";
+    "<div><div style='font-size:16px;font-weight:750;color:#173b61;'>Monatsverteilung "+samEsc(year)+"</div><div style='font-size:10.5px;color:#64748b;margin-top:2px;'>Anzahl aller Einsätze der aktuell gefilterten Fahrer pro Monat.</div></div>"+samLegend()+"</div>"+
+    "<div class='sam-month-scroll'><div style='min-width:700px;height:310px;display:flex;align-items:flex-end;gap:8px;border-left:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;padding:14px 10px 0 10px;background:linear-gradient(to top,#f8fafc,#fff);'>";
   months.forEach(function(m,idx) {{
     var h = Math.round(m.total/maxVal*245);
     var hFr = m.total ? Math.round(h*m.fr/m.total) : 0;
@@ -45355,7 +45457,7 @@ function samRenderMonths(drivers, year) {{
       "<div style='font-size:10px;font-weight:850;color:#475569;margin-top:5px;'>"+names[idx]+"</div>"+
       "<div style='font-size:8px;color:#94a3b8;'>"+Object.keys(m.drivers).length+" F.</div></div>";
   }});
-  html += "</div></div>";
+  html += "</div></div></div>";
   content.innerHTML = html;
 }}
 
@@ -45366,6 +45468,8 @@ function samToggle(el) {{
   dates.style.display = open ? "none" : "block";
   var arrow = el.querySelector(".sam-arrow");
   if(arrow) arrow.textContent = open ? "⌄" : "⌃";
+  var head = el.querySelector(".sam-driver-head");
+  if(head) head.setAttribute("aria-expanded", String(!open));
 }}
 
 
