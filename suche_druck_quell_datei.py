@@ -38392,6 +38392,53 @@ body.nfc-redesign{display:flex;flex-direction:row;background:var(--nfc-bg)!impor
  sync();
 })();
 </script>"""
+    css += r"""<style id="nfc-fleet-professional">
+/* Fahrzeugpflege und Verstöße: ausschließlich Darstellung, keine Datenlogik. */
+.nfc-redesign :is(#panel-vz,#panel-vz-graph,#panel-tank,#panel-tank-graph,#panel-verstoss,#panel-verstoss-graph){background:#eaf1f8!important;min-height:0;scrollbar-color:#b6c8da transparent;}
+.nfc-redesign :is(#panel-vz,#panel-tank){padding:20px 20px 30px!important;}
+.nfc-redesign :is(#panel-vz-graph,#panel-verstoss,#panel-verstoss-graph){padding:20px 20px 0!important;}
+.nfc-redesign :is(#panel-vz-graph,#panel-verstoss,#panel-verstoss-graph)>div{min-height:0;max-width:1728px;}
+.nfc-redesign .fleet-pro-hero,.nfc-redesign .fleet-pro-toolbar,.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-head{background:linear-gradient(112deg,#0b315b,#174f80)!important;color:#fff!important;border:1px solid #174b79!important;border-left:4px solid #ffcf00!important;border-radius:12px!important;box-shadow:0 4px 12px #0b315b16!important;padding:18px 20px!important;margin-bottom:16px!important;box-sizing:border-box;}
+.nfc-redesign .fleet-pro-hero h2,.nfc-redesign .fleet-pro-toolbar h2,.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-title{color:#fff!important;font-size:21px!important;font-weight:750!important;letter-spacing:-.4px!important;line-height:1.25;}
+.nfc-redesign .fleet-pro-hero p,.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-sub,.nfc-redesign .fleet-pro-toolbar .fleet-pro-sub{color:#d5e5f4!important;font-size:12px!important;font-weight:500;line-height:1.4;}
+.nfc-redesign .fleet-pro-toolbar .fleet-pro-title{flex:1 1 270px;min-width:0;display:flex;flex-direction:column;gap:4px;margin-right:8px;}
+.nfc-redesign .fleet-pro-hero .fleet-pro-icon,.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-icon{background:#ffffff16!important;border:1px solid #ffffff33!important;border-radius:10px!important;color:#fff!important;box-shadow:none!important;}
+.nfc-redesign .fleet-pro-hero .fleet-pro-filter{background:#fff!important;border:0!important;border-radius:9px;padding:13px 15px!important;gap:14px!important;}
+.nfc-redesign #panel-vz .vz-day-btn{border:1px solid #c9d9e8;background:#f8fbfe;color:#21476b;border-radius:7px;padding:9px 13px;font-size:12px;font-weight:650;box-shadow:none;}
+.nfc-redesign #panel-vz .vz-day-btn:hover{background:#e8f1fa;border-color:#94b3ce;}
+.nfc-redesign #panel-vz .vz-day-btn.active{background:#155a96;color:#fff;border-color:#155a96;box-shadow:none;}
+.nfc-redesign :is(#panel-vz,#panel-vz-graph,#panel-tank,#panel-tank-graph,#panel-verstoss,#panel-verstoss-graph) :is(input:not([type=checkbox]):not([type=radio]),select){height:38px;max-width:100%;border:1px solid #cad9e7!important;border-radius:7px!important;background:#fff!important;color:#183650!important;font:600 12px 'Segoe UI',Arial,sans-serif!important;box-shadow:none!important;box-sizing:border-box;}
+.nfc-redesign :is(#panel-vz,#panel-vz-graph,#panel-tank,#panel-tank-graph,#panel-verstoss,#panel-verstoss-graph) :is(input,select):focus{outline:2px solid #ffcf00;outline-offset:1px;}
+.nfc-redesign :is(#panel-vz,#panel-vz-graph,#panel-tank,#panel-tank-graph,#panel-verstoss,#panel-verstoss-graph) button:is([onclick*="Export"],[onclick*="export"],.tank-export-btn){background:#ffcf00!important;border:1px solid #e6b900!important;color:#102c4b!important;border-radius:7px!important;box-shadow:none!important;font-weight:750!important;min-height:36px;}
+.nfc-redesign :is(#panel-vz,#panel-vz-graph,#panel-tank,#panel-tank-graph,#panel-verstoss,#panel-verstoss-graph) button:is([onclick*="Export"],[onclick*="export"],.tank-export-btn):hover{background:#f2bd00!important;}
+.nfc-redesign .fleet-pro-toolbar button:not([onclick*="Export"]){background:#fff!important;color:#17446d!important;border:1px solid #d5e2ef!important;border-radius:7px!important;min-height:36px;}
+.nfc-redesign .fleet-pro-toolbar :is(#verstoss-stats,#fw-graph-stats,#verstoss-graph-stats),.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-head .tank-badge{background:#ffffff18!important;border:1px solid #ffffff30!important;color:#fff!important;padding:6px 10px;border-radius:6px;font-size:11px!important;}
+.nfc-redesign .fleet-pro-toolbar :is(#verstoss-stats,#fw-graph-stats,#verstoss-graph-stats):empty{display:none;}
+.nfc-redesign #panel-vz .fleet-pro-card,.nfc-redesign :is(#panel-tank,#panel-tank-graph) :is(.tank-card,.tank-chart-card){background:#fff;border:1px solid #d5e1ed!important;border-radius:11px!important;box-shadow:0 2px 6px #14395d09!important;}
+.nfc-redesign #panel-vz .fleet-pro-section,.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-section-head{background:#f8fbfe!important;border-bottom:1px solid #dce6f0!important;padding:13px 16px!important;}
+.nfc-redesign #panel-vz .fleet-pro-section>div:first-child>div:first-child{background:#e7f0fa!important;color:#155a96!important;border-radius:7px!important;}
+.nfc-redesign #panel-vz .fleet-pro-section>div:first-child>div:nth-child(2)>div:first-child,.nfc-redesign :is(#panel-tank,#panel-tank-graph) :is(.tank-section-title,.tank-chart-title){font-size:14px!important;font-weight:750!important;color:#153a60!important;}
+.nfc-redesign :is(#fw-graph-content,#verstoss-graph-content,#verstoss-body){min-height:0;padding:0 0 24px!important;scrollbar-gutter:stable;}
+.nfc-redesign :is(#fw-graph-content,#verstoss-graph-content,#verstoss-body)>div{border-radius:11px!important;}
+.nfc-redesign :is(#fw-graph-content,#verstoss-graph-content,#verstoss-body) :is(h2,h3,h4){letter-spacing:-.2px;font-weight:750;}
+.nfc-redesign :is(#fw-graph-content,#verstoss-graph-content) canvas{max-width:100%;}
+.nfc-redesign :is(#panel-vz,#panel-vz-graph,#panel-tank,#panel-tank-graph,#panel-verstoss,#panel-verstoss-graph) table{font-variant-numeric:tabular-nums;}
+.nfc-redesign :is(#panel-vz,#panel-vz-graph,#panel-tank,#panel-tank-graph,#panel-verstoss,#panel-verstoss-graph) thead th{background:#e5eef7!important;color:#234667!important;font-weight:750!important;border-bottom:1px solid #cbd9e8!important;}
+.nfc-redesign :is(#panel-vz,#panel-vz-graph,#panel-tank,#panel-tank-graph,#panel-verstoss,#panel-verstoss-graph) tbody tr:hover{outline:1px solid #b9cfe4;outline-offset:-1px;}
+.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-kpis{background:#eaf1f8!important;gap:12px;padding:16px!important;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));}
+.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-kpi{background:white;border:1px solid #d5e1ed;border-top:3px solid #2b6fa9;border-radius:9px;padding:13px 14px;}
+.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-kpi-value{color:#123c64;font-size:21px;font-weight:750;white-space:normal;overflow-wrap:anywhere;}
+.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-kpi-label{color:#4b6580;font-size:10px;font-weight:700;}
+.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-kpi-note{color:#5d7186;font-size:11px;font-weight:500;}
+.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-controls{background:#fff!important;border-bottom:1px solid #dce6f0!important;}
+.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-table tbody tr:hover td{background:#eef5fc;}
+.nfc-redesign :is(#panel-tank,#panel-tank-graph) .tank-table td{padding:9px 11px;font-weight:550;}
+.nfc-redesign #panel-tank .tank-head{margin:0!important;border-radius:10px 10px 0 0!important;}
+.nfc-redesign #panel-tank-graph .tank-head{margin:0 20px 16px!important;}
+.nfc-redesign #panel-tank-graph .tank-graph-kpis{margin:0 20px 16px!important;border:none;box-shadow:none;padding:0!important;}
+.nfc-redesign #panel-tank-graph .tank-graph-grid{padding:0 20px 24px;gap:14px;}
+@media(max-width:850px){.nfc-redesign :is(#panel-vz,#panel-vz-graph,#panel-tank,#panel-verstoss,#panel-verstoss-graph){padding:12px!important;}.nfc-redesign .fleet-pro-hero,.nfc-redesign .fleet-pro-toolbar{padding:13px!important;}.nfc-redesign #panel-tank-graph .tank-head,.nfc-redesign #panel-tank-graph .tank-graph-kpis{margin-left:12px!important;margin-right:12px!important;}.nfc-redesign #panel-tank-graph .tank-graph-grid{padding:0 12px 20px;}.nfc-redesign #panel-vz .fleet-pro-filter>div{min-width:0!important;}.nfc-redesign #panel-vz #fw-overview-driver{min-width:0!important;}}
+</style>"""
     before, sep, after = source.rpartition('</body>')
     return before + css + js + sep + after if sep else source + css + js
 
@@ -39003,16 +39050,16 @@ function tankRenderGraph(){
   var monthOptions={responsive:true,maintainAspectRatio:false,plugins:basePlugins,scales:{x:{grid:{display:false},ticks:{font:{size:10,weight:'bold'}}},y:{beginAtZero:true,ticks:{font:{size:10}}}}};
   var horizontalOptions={responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{font:{size:10}}},y:{grid:{display:false},ticks:{font:{size:10,weight:'bold'}}}}};
   var labels=rangeMonthly.map(function(m){return m.label;});
-  var c1=document.getElementById('tank-chart-liters');if(c1)tankCharts.liters=new Chart(c1,{type:'bar',data:{labels:labels,datasets:[{label:'Liter',data:rangeMonthly.map(function(m){return m.liters;}),borderWidth:1,borderRadius:5}]},options:monthOptions});
-  var c2=document.getElementById('tank-chart-consumption');if(c2)tankCharts.consumption=new Chart(c2,{type:'line',data:{labels:labels,datasets:[{label:'l/100 km',data:rangeMonthly.map(function(m){return m.consumption||null;}),tension:.28,spanGaps:true,pointRadius:4,borderWidth:2,fill:false}]},options:monthOptions});
-  var c3=document.getElementById('tank-chart-distance');if(c3)tankCharts.distance=new Chart(c3,{type:'bar',data:{labels:labels,datasets:[{label:'km',data:rangeMonthly.map(function(m){return m.km;}),borderWidth:1,borderRadius:5}]},options:monthOptions});
-  var c4=document.getElementById('tank-chart-count');if(c4)tankCharts.count=new Chart(c4,{type:'bar',data:{labels:labels,datasets:[{label:'Tankvorgänge',data:rangeMonthly.map(function(m){return m.count;}),borderWidth:1,borderRadius:5}]},options:monthOptions});
-  var c5=document.getElementById('tank-chart-average');if(c5)tankCharts.average=new Chart(c5,{type:'line',data:{labels:labels,datasets:[{label:'Ø Liter',data:rangeMonthly.map(function(m){return m.average||null;}),tension:.28,spanGaps:true,pointRadius:4,borderWidth:2,fill:false}]},options:monthOptions});
-  var c6=document.getElementById('tank-chart-products');if(c6)tankCharts.products=new Chart(c6,{type:'doughnut',data:{labels:productAg.map(function(a){return a.name;}),datasets:[{label:'Liter',data:productAg.map(function(a){return a.liters;}),borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:12,font:{size:10,weight:'bold'}}},tooltip:{callbacks:{label:function(ctx){return ctx.label+': '+tankFmt(ctx.raw,2)+' l';}}}}}});
-  var c7=document.getElementById('tank-chart-vehicles');if(c7)tankCharts.vehicles=new Chart(c7,{type:'bar',data:{labels:topVehicles.map(function(a){return a.name;}),datasets:[{label:'Liter',data:topVehicles.map(function(a){return a.liters;}),borderWidth:1,borderRadius:4}]},options:horizontalOptions});
-  var c8=document.getElementById('tank-chart-vehicle-consumption');if(c8)tankCharts.vehicleConsumption=new Chart(c8,{type:'bar',data:{labels:topVehicleConsumption.map(function(a){return a.name;}),datasets:[{label:'l/100 km',data:topVehicleConsumption.map(function(a){return a.consumption;}),borderWidth:1,borderRadius:4}]},options:horizontalOptions});
+  var c1=document.getElementById('tank-chart-liters');if(c1)tankCharts.liters=new Chart(c1,{type:'bar',data:{labels:labels,datasets:[{label:'Liter',backgroundColor:'#1769b5',borderColor:'#1769b5',data:rangeMonthly.map(function(m){return m.liters;}),borderWidth:1,borderRadius:5}]},options:monthOptions});
+  var c2=document.getElementById('tank-chart-consumption');if(c2)tankCharts.consumption=new Chart(c2,{type:'line',data:{labels:labels,datasets:[{label:'l/100 km',borderColor:'#1769b5',backgroundColor:'#1769b5',data:rangeMonthly.map(function(m){return m.consumption||null;}),tension:.28,spanGaps:true,pointRadius:4,borderWidth:2,fill:false}]},options:monthOptions});
+  var c3=document.getElementById('tank-chart-distance');if(c3)tankCharts.distance=new Chart(c3,{type:'bar',data:{labels:labels,datasets:[{label:'km',backgroundColor:'#518ab8',borderColor:'#518ab8',data:rangeMonthly.map(function(m){return m.km;}),borderWidth:1,borderRadius:5}]},options:monthOptions});
+  var c4=document.getElementById('tank-chart-count');if(c4)tankCharts.count=new Chart(c4,{type:'bar',data:{labels:labels,datasets:[{label:'Tankvorgänge',backgroundColor:'#1769b5',borderColor:'#1769b5',data:rangeMonthly.map(function(m){return m.count;}),borderWidth:1,borderRadius:5}]},options:monthOptions});
+  var c5=document.getElementById('tank-chart-average');if(c5)tankCharts.average=new Chart(c5,{type:'line',data:{labels:labels,datasets:[{label:'Ø Liter',borderColor:'#1769b5',backgroundColor:'#1769b5',data:rangeMonthly.map(function(m){return m.average||null;}),tension:.28,spanGaps:true,pointRadius:4,borderWidth:2,fill:false}]},options:monthOptions});
+  var c6=document.getElementById('tank-chart-products');if(c6)tankCharts.products=new Chart(c6,{type:'doughnut',data:{labels:productAg.map(function(a){return a.name;}),datasets:[{label:'Liter',backgroundColor:['#1769b5','#e7b800','#16838b','#628eb9','#748497','#a6c5e1','#805e9a','#bd7848'],borderColor:'#fff',data:productAg.map(function(a){return a.liters;}),borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:12,font:{size:10,weight:'bold'}}},tooltip:{callbacks:{label:function(ctx){return ctx.label+': '+tankFmt(ctx.raw,2)+' l';}}}}}});
+  var c7=document.getElementById('tank-chart-vehicles');if(c7)tankCharts.vehicles=new Chart(c7,{type:'bar',data:{labels:topVehicles.map(function(a){return a.name;}),datasets:[{label:'Liter',backgroundColor:'#1769b5',borderColor:'#1769b5',data:topVehicles.map(function(a){return a.liters;}),borderWidth:1,borderRadius:4}]},options:horizontalOptions});
+  var c8=document.getElementById('tank-chart-vehicle-consumption');if(c8)tankCharts.vehicleConsumption=new Chart(c8,{type:'bar',data:{labels:topVehicleConsumption.map(function(a){return a.name;}),datasets:[{label:'l/100 km',borderColor:'#1769b5',backgroundColor:'#1769b5',data:topVehicleConsumption.map(function(a){return a.consumption;}),borderWidth:1,borderRadius:4}]},options:horizontalOptions});
   var driverWrap=document.getElementById('tank-driver-chart-wrap');if(driverWrap)driverWrap.style.height=Math.max(420,driverAg.length*26+70)+'px';
-  var c9=document.getElementById('tank-chart-drivers');if(c9)tankCharts.drivers=new Chart(c9,{type:'bar',data:{labels:driverAg.map(function(a){return a.name;}),datasets:[{label:'Liter',data:driverAg.map(function(a){return a.liters;}),borderWidth:1,borderRadius:4}]},options:horizontalOptions});
+  var c9=document.getElementById('tank-chart-drivers');if(c9)tankCharts.drivers=new Chart(c9,{type:'bar',data:{labels:driverAg.map(function(a){return a.name;}),datasets:[{label:'Liter',backgroundColor:'#1769b5',borderColor:'#1769b5',data:driverAg.map(function(a){return a.liters;}),borderWidth:1,borderRadius:4}]},options:horizontalOptions});
 }
 window.tankInitGraph=function(){tankSetOptions();tankRenderGraph();};
 
@@ -42263,10 +42310,10 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')closeBuildI
     <div style="width:100%;max-width:1728px;margin:0 auto">
 
       <!-- ── Header-Karte mit Titel + Aktionen ─────────────────────────────── -->
-      <div style="background:#fff;border:1px solid #cad7e8;border-radius:12px;padding:18px 22px;box-shadow:0 2px 10px rgba(30,96,145,.08);margin-bottom:18px">
+      <div class="fleet-pro-hero" style="background:#fff;border:1px solid #cad7e8;border-radius:12px;padding:18px 22px;box-shadow:0 2px 10px rgba(30,96,145,.08);margin-bottom:18px">
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px">
           <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
-            <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#1e6091 0%,#2f80b7 100%);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 2px 7px rgba(30,96,145,.25);flex-shrink:0">&#128703;</div>
+            <div class="fleet-pro-icon" style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#1e6091 0%,#2f80b7 100%);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 2px 7px rgba(30,96,145,.25);flex-shrink:0">&#128703;</div>
             <div style="min-width:0">
               <h2 style="color:#0f172a;font-size:18px;font-weight:900;margin:0;letter-spacing:-.2px">Fahrzeugw&#228;sche</h2>
               <p style="color:#64748b;font-size:12px;margin:2px 0 0 0;font-weight:500">Tag und Datum ausw&#228;hlen, dann PDF exportieren</p>
@@ -42277,7 +42324,7 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')closeBuildI
           </button>
         </div>
 
-        <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;padding-top:14px;border-top:1px solid #eef2f7">
+        <div class="fleet-pro-filter" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;padding-top:14px;border-top:1px solid #eef2f7">
           <div style="flex:1;min-width:280px">
             <div style="font-size:11px;font-weight:800;color:#1e6091;margin-bottom:8px;letter-spacing:.4px;text-transform:uppercase">Tag</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px" id="fw-day-btns">
@@ -42301,9 +42348,9 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')closeBuildI
       <div id="fw-total-banner" style="margin-bottom:14px"></div>
 
       <!-- ── Übersicht-Karte ───────────────────────────────────────────────── -->
-      <div style="background:#fff;border:1px solid #cad7e8;border-radius:12px;box-shadow:0 2px 10px rgba(30,96,145,.07);overflow:hidden;margin-bottom:14px">
+      <div class="fleet-pro-card" style="background:#fff;border:1px solid #cad7e8;border-radius:12px;box-shadow:0 2px 10px rgba(30,96,145,.07);overflow:hidden;margin-bottom:14px">
 
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid #eef2f7;background:linear-gradient(180deg,#f8fbff 0%,#ffffff 100%)">
+        <div class="fleet-pro-section" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid #eef2f7;background:linear-gradient(180deg,#f8fbff 0%,#ffffff 100%)">
           <div style="display:flex;align-items:center;gap:10px">
             <div style="width:32px;height:32px;border-radius:8px;background:#e7f1fb;color:#1e6091;display:flex;align-items:center;justify-content:center;font-size:15px">&#128203;</div>
             <div>
@@ -42327,8 +42374,8 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')closeBuildI
       </div>
 
       <!-- ── Rangliste ───────────────────────────────────────────────────── -->
-      <div style="background:#fff;border:1px solid #cad7e8;border-radius:12px;box-shadow:0 2px 10px rgba(30,96,145,.07);overflow:hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid #eef2f7;background:linear-gradient(180deg,#f8fbff 0%,#ffffff 100%)">
+      <div class="fleet-pro-card" style="background:#fff;border:1px solid #cad7e8;border-radius:12px;box-shadow:0 2px 10px rgba(30,96,145,.07);overflow:hidden">
+        <div class="fleet-pro-section" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid #eef2f7;background:linear-gradient(180deg,#f8fbff 0%,#ffffff 100%)">
           <div style="display:flex;align-items:center;gap:10px">
             <div style="width:32px;height:32px;border-radius:8px;background:#fff7e6;color:#9a5b00;display:flex;align-items:center;justify-content:center;font-size:17px">&#127942;</div>
             <div>
@@ -42341,8 +42388,8 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')closeBuildI
       </div>
 
       <!-- ── LKW-Rangliste ───────────────────────────────────────────────── -->
-      <div style="background:#fff;border:1px solid #cad7e8;border-radius:12px;box-shadow:0 2px 10px rgba(30,96,145,.07);overflow:hidden;margin-top:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid #eef2f7;background:linear-gradient(180deg,#f8fbff 0%,#ffffff 100%)">
+      <div class="fleet-pro-card" style="background:#fff;border:1px solid #cad7e8;border-radius:12px;box-shadow:0 2px 10px rgba(30,96,145,.07);overflow:hidden;margin-top:14px">
+        <div class="fleet-pro-section" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid #eef2f7;background:linear-gradient(180deg,#f8fbff 0%,#ffffff 100%)">
           <div style="display:flex;align-items:center;gap:10px">
             <div style="width:32px;height:32px;border-radius:8px;background:#e7f1fb;color:#1e6091;display:flex;align-items:center;justify-content:center;font-size:17px">&#128666;</div>
             <div>
@@ -42360,8 +42407,8 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')closeBuildI
   <!-- ── Fahrzeugwäsche Graph Panel ──────────────────────────────────────── -->
   <div id="panel-vz-graph" style="display:none;flex:1;flex-direction:column;background:#f1f5f9;font-family:'Segoe UI',Arial,sans-serif;overflow:hidden;">
     <div style="width:100%;max-width:1728px;margin:0 auto;display:flex;flex-direction:column;flex:1;overflow:hidden;">
-      <div style="display:flex;align-items:center;gap:10px;padding:16px 18px;flex-wrap:wrap;flex-shrink:0;">
-        <h2 style="margin:0;font-size:17px;font-weight:900;color:#0f172a;">&#128703; Fahrzeugw&#228;sche &ndash; Graph pro Jahr</h2>
+      <div class="fleet-pro-toolbar" style="display:flex;align-items:center;gap:10px;padding:16px 18px;flex-wrap:wrap;flex-shrink:0;">
+        <div class="fleet-pro-title"><h2 style="margin:0">Fahrzeugwäsche – Jahresauswertung</h2><span class="fleet-pro-sub">Entwicklung und Jahresvergleich der Waschvorgänge</span></div>
         <select id="fw-graph-mode" onchange="fwGraphSetMode(this.value)" title="Ansicht"
           style="padding:8px 11px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12px;font-weight:900;font-family:inherit;background:#fff;color:#1f3347;outline:none;cursor:pointer;">
           <option value="single">Ein Jahr</option>
@@ -43201,8 +43248,8 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')closeBuildI
   <!-- ── Verstoßauswertung Panel ───────────────────────────────────── -->
   <div id="panel-verstoss" style="display:none;flex:1;flex-direction:column;background:#f1f5f9;font-family:'Segoe UI',Arial,sans-serif;overflow:hidden;">
     <div style="width:100%;margin:0 auto;display:flex;flex-direction:column;flex:1;overflow:hidden;">
-      <div id="verstoss-toolbar" style="display:flex;align-items:center;gap:10px;padding:16px 18px;flex-wrap:wrap;flex-shrink:0;">
-        <h2 style="margin:0;font-size:17px;font-weight:900;color:#0f172a;">&#9888;&#65039; Verstoßauswertung</h2>
+      <div id="verstoss-toolbar" class="fleet-pro-toolbar" style="display:flex;align-items:center;gap:10px;padding:16px 18px;flex-wrap:wrap;flex-shrink:0;">
+        <div class="fleet-pro-title"><h2 style="margin:0">Verstoßauswertung</h2><span class="fleet-pro-sub">Fahrerbezogene Übersicht der erfassten Verstöße</span></div>
         <input id="verstoss-search" placeholder="Fahrer suchen..." oninput="verstossFilter(this.value)"
           style="flex:1;min-width:160px;max-width:300px;padding:8px 14px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;font-family:inherit;outline:none;background:#fff;transition:border .15s;color:#0f172a;"
           onfocus="this.style.borderColor='#1e3a5f'" onblur="this.style.borderColor='#cbd5e1'">
@@ -43224,8 +43271,8 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')closeBuildI
   <!-- ── Verstoßauswertung Graph Panel ───────────────────────────────────── -->
   <div id="panel-verstoss-graph" style="display:none;flex:1;flex-direction:column;background:#f1f5f9;font-family:'Segoe UI',Arial,sans-serif;overflow:hidden;">
     <div style="width:100%;max-width:1728px;margin:0 auto;display:flex;flex-direction:column;flex:1;overflow:hidden;">
-      <div style="display:flex;align-items:center;gap:10px;padding:16px 18px;flex-wrap:wrap;flex-shrink:0;">
-        <h2 style="margin:0;font-size:17px;font-weight:900;color:#0f172a;">&#9888;&#65039; Versto&#223;auswertung &ndash; Graph pro Jahr</h2>
+      <div class="fleet-pro-toolbar" style="display:flex;align-items:center;gap:10px;padding:16px 18px;flex-wrap:wrap;flex-shrink:0;">
+        <div class="fleet-pro-title"><h2 style="margin:0">Verstoßauswertung – Jahresvergleich</h2><span class="fleet-pro-sub">Entwicklung nach Jahr, Zeitraum und Verstoßart</span></div>
         <select id="verstoss-graph-mode" onchange="verstossGraphSetMode(this.value)" title="Ansicht"
           style="padding:8px 11px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12px;font-weight:900;font-family:inherit;background:#fff;color:#1f3347;outline:none;cursor:pointer;">
           <option value="single">Ein Jahr</option>
