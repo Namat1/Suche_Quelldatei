@@ -38249,7 +38249,7 @@ body.nfc-redesign{display:flex;flex-direction:row;background:var(--nfc-bg)!impor
 .nfc-redesign .nav-rows .nav-dd{width:100%;position:relative;}
 .nfc-redesign .nav-rows .nav-btn,.nfc-redesign .nav-rows .nav-dd-btn{display:flex;align-items:center;justify-content:flex-start;text-align:left;width:100%;gap:9px;padding:8px 9px;min-height:34px;margin:2px 0;border:1px solid transparent;border-radius:7px;box-shadow:none;background:transparent;color:#e5eff9;font-size:12px;line-height:1.25;font-weight:600;white-space:normal;transition:background .12s;}
 .nfc-redesign .nav-rows .nav-btn:hover,.nfc-redesign .nav-rows .nav-dd-btn:hover{background:#ffffff16;border-color:#ffffff20;color:#fff;}
-.nfc-redesign .nav-rows .nav-btn.active,.nfc-redesign .nav-rows .nav-dd-btn.active,.nfc-redesign #btn-suche.active{background:#1769b5;color:white;border:1px solid #3184cf;box-shadow:0 2px 6px #001c3d55;}
+.nfc-redesign .nav-rows .nav-btn.active,.nfc-redesign .nav-rows .nav-dd-btn.active,.nfc-redesign #btn-suche.active{background:#1769b5;color:white;border:1px solid #3184cf;box-shadow:inset 3px 0 0 #ffcf00;}
 .nfc-nav-icon{width:17px;height:17px;flex:0 0 17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
 .nfc-nav-label{flex:1;min-width:0;}
 .nfc-redesign .dd-arrow{display:inline!important;margin-left:auto;font-size:9px;color:#c5d9ec;}
@@ -38273,7 +38273,7 @@ body.nfc-redesign{display:flex;flex-direction:row;background:var(--nfc-bg)!impor
 .nfc-app-title{font-size:14px;color:#12375e;font-weight:750;flex:1;min-width:0;}
 .nfc-date{color:#53677e;font-size:12px;font-weight:600;white-space:nowrap;}
 .nfc-week-select{max-width:190px;height:33px;padding:5px 9px;background:#f6f9fc;border:1px solid #c4d4e5;border-radius:7px;color:#12375e;font:600 12px 'Segoe UI',Arial,sans-serif;}
-.nfc-hero{position:relative;flex-shrink:0;padding:20px 24px 23px;min-height:105px;background:linear-gradient(124deg,#edf4fc 0%,#dceafa 70%,#bbd7f0 70%,#d4e5f6 100%);border-bottom:1px solid #d5e2ef;}
+.nfc-hero{position:relative;flex-shrink:0;padding:18px 24px 19px;min-height:92px;background:linear-gradient(124deg,#edf4fc 0%,#e0ecf9 73%,#c9ddf1 73%,#dce9f7 100%);border-bottom:1px solid #d5e2ef;}
 .nfc-hero h1{font-size:30px;letter-spacing:-.7px;line-height:1.15;font-weight:800;color:#0c315b;margin:0 0 5px;}
 .nfc-hero p{font-size:13px;color:#385675;line-height:1.4;margin:0;}
 .nfc-hero-version{position:absolute;right:24px;top:18px;border:1px solid #c8d8e9;background:#ffffffa8;padding:5px 10px;border-radius:20px;font-size:11px;color:#294968;font-weight:600;}
@@ -38284,12 +38284,26 @@ body.nfc-redesign{display:flex;flex-direction:row;background:var(--nfc-bg)!impor
 .nfc-redesign .frame-wrap h1,.nfc-redesign .frame-wrap h2{font-family:'Segoe UI',Arial,sans-serif;letter-spacing:-.35px;}
 .nfc-redesign .frame-wrap input:not([type=checkbox]):not([type=radio]):not([type=range]),.nfc-redesign .frame-wrap select{border-radius:7px;}
 .nfc-redesign .frame-wrap button{font-family:'Segoe UI',Arial,sans-serif;}
-.nfc-redesign #nfc-news{width:calc(100% - 40px);max-width:none;flex-shrink:0;margin:10px 20px 4px;background:#f4f8fc;border:1px solid #cbd9e8;border-radius:9px;box-shadow:none;}
-.nfc-redesign #nfc-news summary{background:#e7f0fa;min-height:36px;padding:5px 10px 5px 13px;color:#16395f;display:flex;align-items:center;gap:8px;list-style:none;font-size:13px;font-weight:700;cursor:pointer;}
+/* Nachrichten: aufmerksamkeitsstark, aber ohne Animation oder Layoutsprung. */
+.nfc-redesign #nfc-news{width:calc(100% - 40px);max-width:none;flex-shrink:0;margin:12px 20px 8px;background:#fff;border:1px solid #d5ab00!important;border-radius:9px!important;box-shadow:0 3px 9px rgba(20,45,75,.10);}
+.nfc-redesign #nfc-news summary{background:#ffcf00;color:#102846;min-height:44px;padding:7px 12px 7px 13px;display:flex;align-items:center;gap:10px;list-style:none;font-size:13px;font-weight:750;cursor:pointer;flex-wrap:wrap;}
+.nfc-redesign #nfc-news summary:hover{background:#ffda35;}
 .nfc-redesign #nfc-news summary::-webkit-details-marker{display:none;}
-.nfc-redesign #nfc-news summary::after{content:"⌄";margin-left:auto;border:0;background:transparent;box-shadow:none;}
-.nfc-redesign #nfc-news[open] summary::after{content:"⌃";}
-.nfc-redesign #nfc-news-list{background:#f4f8fc;}
+.nfc-redesign #nfc-news .nfc-news-icon{width:21px;height:21px;flex-shrink:0;display:block;}
+.nfc-redesign #nfc-news .nfc-news-title{font-size:14px;font-weight:800;letter-spacing:.1px;}
+.nfc-redesign #nfc-news-count{background:#102846;color:white;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:700;white-space:nowrap;}
+.nfc-redesign #nfc-news-urgent:not(:empty){background:#a51d24;color:#fff;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:800;white-space:nowrap;}
+.nfc-redesign #nfc-news-urgent:empty{display:none;}
+.nfc-redesign #nfc-news .nfc-news-hint{margin-left:auto;font-size:11px;font-weight:650;}
+.nfc-redesign #nfc-news[open] .nfc-news-hint{display:none;}
+.nfc-redesign #nfc-news summary::after{content:"";margin-left:2px;width:9px;height:9px;display:block;flex-shrink:0;border:solid #102846;border-width:0 2px 2px 0;border-radius:0;background:transparent;box-shadow:none;transform:rotate(45deg);}
+.nfc-redesign #nfc-news summary:hover::after{background:transparent;border-color:#102846;}
+.nfc-redesign #nfc-news[open] summary::after{content:"";margin-left:auto;transform:rotate(225deg);}
+.nfc-redesign #nfc-news-list{background:#f2f6fa;padding:10px;gap:8px;border-top:1px solid #d5ab00;}
+.nfc-redesign .nfc-news-item{background:#fff;border-radius:6px;padding:11px 14px;border-color:#d6e0eb;}
+.nfc-redesign .nfc-news-item strong{font-size:14px;color:#102846;margin:4px 0 6px;}
+.nfc-redesign .nfc-news-message{line-height:1.55;}
+@media(max-width:720px){.nfc-redesign #nfc-news .nfc-news-hint{display:none;}.nfc-redesign #nfc-news summary::after{margin-left:auto;}}
 .nfc-redesign .nfc-workspace:not([data-area=suche]) #nfc-news{display:none!important;}
 .nfc-redesign .nfc-workspace:not([data-area=suche]) .nfc-hero{display:none;}
 .nfc-redesign button:focus-visible,.nfc-redesign summary:focus-visible,.nfc-redesign select:focus-visible{outline:2px solid #ffcf00;outline-offset:2px;}
@@ -47242,7 +47256,7 @@ html:has(#nfc-news:not([hidden])),body:has(#nfc-news:not([hidden])){background:#
 #nfc-news-count{font-weight:600;color:#52677f}#nfc-news-urgent{color:#b42318;font-weight:800}
 #nfc-news-list{padding:8px;max-height:30vh;overflow:auto;display:grid;gap:6px;background:#f2f4f7;border-top:1px solid #c1ccd9}
 .nfc-news-item{padding:8px 12px;border-radius:4px;overflow-wrap:anywhere;background:transparent;border:1px solid #d3dde8;box-shadow:none}.nfc-news-item strong{display:block;margin:3px 0}.nfc-news-message{white-space:pre-wrap;color:#24374d}.nfc-news-item small{display:block;margin-top:4px;color:#52677f}
-</style><details id="nfc-news" hidden><summary>📢 NFC NEWS <span id="nfc-news-count"></span><span id="nfc-news-urgent"></span></summary><div id="nfc-news-list">""" + "".join(cards) + """</div></details><script>
+</style><details id="nfc-news" hidden><summary><svg class="nfc-news-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l12 5V4L7 9H3zM7 15l2 5h3l-2-4M22 9v6"/></svg><span class="nfc-news-title">NFC News &amp; Hinweise</span><span id="nfc-news-count"></span><span id="nfc-news-urgent"></span><span class="nfc-news-hint">Meldungen anzeigen</span></summary><div id="nfc-news-list">""" + "".join(cards) + """</div></details><script>
 (function(){
  const box=document.getElementById('nfc-news');
  function refresh(initial){
@@ -47277,13 +47291,6 @@ html:has(#nfc-news:not([hidden])),body:has(#nfc-news:not([hidden])){background:#
      const left=Math.max(0,f.left+frame.clientLeft+r.left-parent.left);
      box.style.maxWidth='none';box.style.width=r.width+'px';
      box.style.marginLeft=left+'px';box.style.marginRight='auto';
-     const css=win.getComputedStyle(card);
-     const bg=win.getComputedStyle(doc.body).backgroundColor;
-     if(bg && bg!=='transparent' && bg!=='rgba(0, 0, 0, 0)' && bg!=='rgb(255, 255, 255)'){
-       document.body.style.setProperty('background-color',bg,'important');
-     }
-     if(parseFloat(css.borderTopWidth)>0)box.style.borderColor=css.borderTopColor;
-     if(parseFloat(css.borderTopLeftRadius)>0)box.style.borderRadius=css.borderTopLeftRadius;
    } catch(e) { /* keep responsive fallback if iframe is inaccessible */ }
  }
  function bindNewsAlignment(){
